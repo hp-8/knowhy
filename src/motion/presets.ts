@@ -1,5 +1,6 @@
 import { spring, type SpringConfig } from "remotion";
 import type { Word } from "../../pipeline/3-audio/transcribe";
+import { pack } from "../theme/tokens";
 
 // Named motion presets shared by every scene type (docs Stage 5).
 export const presets = {
@@ -9,8 +10,9 @@ export const presets = {
 } satisfies Record<string, Partial<SpringConfig>>;
 export type Preset = keyof typeof presets;
 
+/** "snappy" is the house default: it resolves to the active pack's motion. */
 export const pop = (frame: number, fps: number, delay = 0, preset: Preset = "snappy") =>
-  spring({ frame: frame - delay, fps, config: presets[preset] });
+  spring({ frame: frame - delay, fps, config: presets[preset === "snappy" ? pack.motion : preset] });
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 

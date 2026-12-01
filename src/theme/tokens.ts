@@ -1,4 +1,5 @@
 import { loadFont } from "@remotion/google-fonts/Inter";
+import { PACKS, type Pack, type PackId } from "./packs";
 
 // Single source for look: colors, type, layout. See docs Stage 5.
 export const colors = {
@@ -22,12 +23,18 @@ export const video = { width: 1080, height: 1920, fps: 30 };
 // Content stays inside this box: clear of the app's top bar, side buttons and the caption band.
 export const safe = { top: 260, bottom: 620, side: 90 };
 
-export const glass: React.CSSProperties = {
-  background: "rgba(255,255,255,0.06)",
-  border: "1px solid rgba(255,255,255,0.12)",
-  backdropFilter: "blur(24px)",
-  boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
-  borderRadius: 36,
+export const glass: React.CSSProperties = { ...PACKS.default.card };
+
+/** Active style pack (src/theme/packs.ts). Background, pop() and transitions read it. */
+export let pack: Pack = PACKS.default;
+
+/** Switch the whole look. Mutates the shared tokens so every scene picks it up (same trick as applyBrand). */
+export const applyPack = (id: string | undefined) => {
+  pack = PACKS[(id && id in PACKS ? id : "default") as PackId];
+  Object.assign(colors, pack.colors);
+  Object.assign(type, pack.type);
+  for (const k of Object.keys(glass)) delete (glass as Record<string, unknown>)[k];
+  Object.assign(glass, pack.card);
 };
 
 /** Brand from timeline.json (user settings). Mutates the shared tokens so every scene picks it up. */
