@@ -1,3 +1,4 @@
+import { loadSettings } from "../settings";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,7 +10,7 @@ import { createPreset, findProfile, generate, listProfiles, type Engine, type Pr
 // Your default generated voice, saved with --default. Local only.
 const CONFIG = join(ROOT, "voice.config.json");
 
-export type VoiceOpts = { voice?: string; engine?: Engine; tempo?: number; fast?: string };
+export type VoiceOpts = { voice?: string; engine?: Engine; tempo?: number; fast?: string; slow?: boolean };
 
 // --fast: Kokoro 82M preset, faster than real time on CPU. am_michael = warm, clear, mid-pitch male (best "calm upbeat tutor").
 export const FAST_VOICE = "am_michael";
@@ -28,6 +29,8 @@ export const saveVoiceConfig = (o: VoiceOpts) => writeFileSync(CONFIG, JSON.stri
 /** Generate one file per scene into audio/raw/, at the chosen tempo. */
 export const generateVoice = async (dir: string, opts: VoiceOpts, force: boolean) => {
   const o = { tempo: 1, ...loadVoiceConfig(), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) };
+  // Fast (Kokoro) is the default; settings "slowVoice": true or --slow / --voice uses the chosen voice instead.
+  if (!o.fast && !o.slow && !loadSettings().slowVoice) o.fast = FAST_VOICE;
   if (!o.voice && !o.fast) throw new Error("No voice chosen. Pass --voice <name> (see: npm run reel -- voices), --fast, or save one with --default.");
   if (o.tempo < 0.5 || o.tempo > 2) throw new Error("--tempo must be between 0.5 and 2.0");
 

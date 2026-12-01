@@ -31,9 +31,9 @@ const USAGE = `Usage:
                      [--pack <id>]           style pack: default|chalkboard|paper|blueprint (else rotates)
 
 Voice: record yourself (drop files in audio/raw/), or generate with Voicebox (app must be open):
-  npm run reel -- voice <video> [--voice <name>] [--engine <e>] [--tempo 1.1] [--default] [--force] [--fast [am_michael]]
+  npm run reel -- voice <video> [--voice <name>] [--engine <e>] [--tempo 1.1] [--default] [--force] [--fast [am_michael]] [--slow]
                                              generate every scene (3 at a time, cached), then run audio. --default saves the choices
-                                             --fast: Kokoro preset (82M), seconds on CPU instead of minutes
+                                             --fast is the default (Kokoro, seconds on CPU); --slow or --voice uses your chosen voice
   npm run reel -- voices                     list your Voicebox voices
   npm run reel -- voice-add <name> --preset kokoro:am_michael       a ready-made voice
   npm run reel -- voice-add <name> --clone <sample.wav> [--engine qwen] ["exact words in the sample"]
@@ -157,7 +157,9 @@ const main = async () => {
     }
     let t = Date.now();
     const step = (name: string) => { console.log(`${name}: ${((Date.now() - t) / 1000).toFixed(1)}s`); t = Date.now(); };
-    await generateVoice(dir, { ...opts, fast }, args.includes("--force"));
+    // --slow, or naming a --voice, skips the fast default for this run.
+    const slow = args.includes("--slow") || (!!opts.voice && !fast);
+    await generateVoice(dir, { ...opts, fast, slow }, args.includes("--force"));
     step("Voice step");
     await processAudio(dir);
     step("Audio step");

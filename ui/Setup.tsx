@@ -263,6 +263,17 @@ const Writer = ({ s, set, hasKey, onKey, onSave, firstRun }: Omit<StepProps, "on
           </div>
         </div>
       )}
+      <h2 style={{ marginTop: 24 }}>AI voice</h2>
+      <div className="choices" role="radiogroup" aria-label="AI voice speed">
+        <button className="choice" role="radio" aria-checked={!s.slowVoice} onClick={() => set({ slowVoice: false })}>
+          <span className="choice-t">Fast <span className="chip chip-opt">Seconds</span></span>
+          <span className="choice-d">A light voice model. Good for drafts and most reels. Recommended.</span>
+        </button>
+        <button className="choice" role="radio" aria-checked={!!s.slowVoice} onClick={() => set({ slowVoice: true })}>
+          <span className="choice-t">Studio</span>
+          <span className="choice-d">Your chosen voice with more expression. Takes several minutes.</span>
+        </button>
+      </div>
       {err && <p className="error" role="alert" style={{ marginTop: 16 }}>{err}</p>}
       <Next onClick={finish} label={busy ? "Saving…" : firstRun ? "Finish setup" : "Save settings"} disabled={busy || needsKey} note={needsKey ? "Paste your key to finish." : undefined} />
     </section>
@@ -278,6 +289,7 @@ const Done = ({ s, onEdit }: { s: Settings; onEdit: () => void }) => (
       <li><b>Sign-off</b><span>{s.followCta}</span></li>
       <li><b>Font</b><span>{s.brand.font}</span></li>
       <li><b>Scripts by</b><span>{s.scriptWriter === "claude-code" ? "Claude Code" : "Anthropic API key"}</span></li>
+      <li><b>AI voice</b><span>{s.slowVoice ? "Studio" : "Fast"}</span></li>
     </ul>
     <div style={{ display: "flex", gap: 12, marginTop: 12 }}>
       <a className="btn btn-ink" href="#/">Go to your reels<Arrow /></a>
