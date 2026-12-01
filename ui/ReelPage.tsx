@@ -9,7 +9,7 @@ const TABS = [
   { id: "script", t: "Script" },
   { id: "voice", t: "Voice" },
   { id: "preview", t: "Preview" },
-  { id: "render", t: "Render" },
+  { id: "render", t: "Export" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -73,7 +73,7 @@ export const ReelPage = ({ id, tab }: { id: string; tab?: string }) => {
             </a>
           ))}
         </nav>
-        <a className={`btn btn-grad${hasVoice ? "" : " is-disabled"}`} aria-disabled={!hasVoice} href={hasVoice ? href("render") : undefined}><Export />Render</a>
+        <a className={`btn btn-grad${hasVoice ? "" : " is-disabled"}`} aria-disabled={!hasVoice} href={hasVoice ? href("render") : undefined}><Export />Export</a>
       </header>
       <section className="stage" aria-label="Your reel">
         <div className="canvas">
@@ -170,7 +170,7 @@ const PreviewTab = ({ r, tl, player, next }: { r: ReelDetail; tl: Timeline | nul
           </li>
         ))}
       </ol>
-      <div className="foot"><span className="foot-note">Something sounds off? Re-record that scene on the Voice step.</span><a className="btn btn-ink" href={next}>Looks good, render it<Arrow /></a></div>
+      <div className="foot"><span className="foot-note">Something sounds off? Re-record that scene on the Voice step.</span><a className="btn btn-ink" href={next}>Looks good, export it<Arrow /></a></div>
     </section>
   );
 };
@@ -189,12 +189,12 @@ const CopyText = ({ text }: { text: string }) => {
 const RenderTab = ({ r, v, jobs }: { r: ReelDetail; v: number; jobs: Jobs }) => {
   const [err, setErr] = useState("");
   const go = async () => { setErr(""); try { jobs.track(await api.render(r.id)); } catch (e) { setErr((e as Error).message); } };
-  if (r.status === "needs-voice") return <section className="card"><h2>Not ready to render</h2><p className="lede">Add a voice first, then come back here.</p></section>;
+  if (r.status === "needs-voice") return <section className="card"><h2>Not ready to export</h2><p className="lede">Add a voice first, then come back here.</p></section>;
   const rendering = jobs.busy && jobs.job?.kind === "Rendering";
   const done = r.status === "rendered" && !rendering;
   return (
     <section className="card">
-      <h2>{done ? "Your reel is ready" : "Make the final video"}</h2>
+      <h2>{done ? "Your reel is ready" : "Export the video"}</h2>
       <p className="lede">{done ? "Download the video and cover, then copy the caption for each app." : "Takes about 2 to 3 minutes. You can leave this page and come back."}</p>
       {r.generatedVoice && <p className="note"><Alert />This reel uses a generated voice. Turn on the AI label when you post it.</p>}
       <div className="row actions">
@@ -204,7 +204,7 @@ const RenderTab = ({ r, v, jobs }: { r: ReelDetail; v: number; jobs: Jobs }) => 
             <a className="btn btn-soft" href={file(r.id, "out/cover.png", v)} download={`${r.keyword}-cover.png`}>Download cover</a>
           </>
         )}
-        <button className={`btn ${done ? "btn-text" : "btn-ink"}`} disabled={jobs.busy} onClick={go}>{done ? "Render again" : "Render the reel"}</button>
+        <button className={`btn ${done ? "btn-text" : "btn-ink"}`} disabled={jobs.busy} onClick={go}>{done ? "Export again" : "Export to MP4"}</button>
       </div>
       {err && <p className="error" role="alert">{err}</p>}
       {done && Object.keys(r.captions).length > 0 && (
