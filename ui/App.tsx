@@ -27,7 +27,7 @@ export const App = () => {
   return (
     <div className="shell">
       <aside className="rail">
-        <a className="mark" href="#/" aria-label="ai-vid home"><span>av</span></a>
+        <a className="mark" href="#/" aria-label="Knowhy home"><span>K</span></a>
         {/* Always visible; during first-run setup they're dimmed until setup is saved. */}
         <nav className={`nav${firstRun ? " locked" : ""}`} aria-label="Main">
           <a href={firstRun ? undefined : "#/"} title={firstRun ? "Finish setup first" : undefined} aria-disabled={firstRun}

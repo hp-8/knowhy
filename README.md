@@ -1,4 +1,4 @@
-# ai-vid
+# Knowhy
 
 **One sentence in. A finished vertical explainer reel out.**
 

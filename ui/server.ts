@@ -180,5 +180,5 @@ void createVite({
     if (file) { try { return serveFile(req, res, reelDir(decodeURIComponent(file[1])), file[2]); } catch (e) { return fail(e as Error); } }
     if (req.url?.startsWith("/current/")) return serveFile(req, res, join(ROOT, "public", "current"), req.url.slice(9).split("?")[0]);
     vite.middlewares(req, res);
-  }).listen(PORT, "127.0.0.1", () => console.log(`\n  ai-vid is running. Open http://localhost:${PORT}\n`)),
+  }).listen(PORT, "127.0.0.1", () => console.log(`\n  Knowhy is running. Open http://localhost:${PORT}\n`)),
 );

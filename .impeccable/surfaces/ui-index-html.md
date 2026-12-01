@@ -5,7 +5,7 @@ primary_target: "ui/index.html"
 related_targets: []
 ---
 
-# ai-vid local UI (Phase 2)
+# Knowhy local UI (Phase 2)
 
 Scope: `ui/`: Setup, Home, Reel studio (Script, Voice, Preview, Render), Settings. Mode: Operate. Build path: code-led.
 Audience: non-technical creators on their own laptop; job: sentence to postable reel without a terminal.
