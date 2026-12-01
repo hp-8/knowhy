@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Knowhy · One sentence in. An explainer reel out.</title>
+  <meta name="description" content="Knowhy turns one sentence into a narrated, animated vertical explainer reel. Script, voice, captions, motion and render, all on your own computer." />
+  <meta property="og:title" content="Knowhy · One sentence in. An explainer reel out." />
+  <meta property="og:description" content="Script, voice, captions, motion and render for short explainer reels. Runs on your own computer." />
+  <meta property="og:image" content="/assets/demo-poster.jpg" />
+  <meta name="theme-color" content="#0c0c0e" />
+  <link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Knowhy home"><span class="mark">K</span>Knowhy</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#yours">Yours</a>
+      <a href="https://github.com/hp-8/knowhy">GitHub</a>
+      <a class="btn btn-grad btn-sm" href="#install">Get Knowhy</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>One sentence in.<br /><span class="grad">An explainer reel out.</span></h1>
+        <p class="lead">Knowhy writes the script, voices it, animates every scene to the spoken word and renders a vertical reel, ready for Reels, Shorts and TikTok. It all runs on your own computer.</p>
+        <div class="cta">
+          <a class="btn btn-grad" href="#install">Get Knowhy, free</a>
+          <a class="btn btn-soft" href="https://github.com/hp-8/knowhy">View the code</a>
+        </div>
+        <p class="fine">Open source · Your Claude login or API key · Nothing leaves your machine</p>
+      </div>
+
+      <div class="studio" aria-label="Knowhy turning a sentence into a reel">
+        <div class="composer">
+          <span class="typed" data-text="Why ChatGPT sometimes makes things up"></span><span class="caret"></span>
+          <span class="make">Make script</span>
+        </div>
+        <div class="phone">
+          <video src="/assets/demo.mp4" poster="/assets/demo-poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="clips" aria-hidden="true">
+          <span style="--h:#ff5c8a;flex:3">Hook</span>
+          <span style="--h:#4ea8ff;flex:7">Flow</span>
+          <span style="--h:#7c6cff;flex:8">List</span>
+          <span style="--h:#4ea8ff;flex:8">Flow</span>
+          <span style="--h:#7c6cff;flex:6">List</span>
+          <span style="--h:#2fd4a7;flex:2">CTA</span>
+          <i class="head"></i>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <h2>From a sentence to a reel in four steps</h2>
+      <ol class="steps">
+        <li style="--h:#ff5c8a">
+          <b>Script</b>
+          <p>Type what the reel should explain. Claude writes three opening hooks, picks the strongest and builds 5 to 7 scenes. Edit any line.</p>
+        </li>
+        <li style="--h:#4ea8ff">
+          <b>Voice</b>
+          <p>Generate a voice, clone your own, or record yourself. Every word is timed and each scene is checked against the script.</p>
+        </li>
+        <li style="--h:#7c6cff">
+          <b>Preview</b>
+          <p>Watch it with sound. Scenes, numbers and captions land on the exact word, with 16 layouts across 9 scene types.</p>
+        </li>
+        <li style="--h:#2fd4a7">
+          <b>Render</b>
+          <p>One button. Get the mp4, a cover image, and a caption for Instagram, YouTube Shorts and X, ready to copy.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="yours" class="yours">
+      <div>
+        <h2>Your machine. Your login. Your files.</h2>
+        <p class="lead">Knowhy is a studio you run, not a service you rent.</p>
+      </div>
+      <ul class="facts">
+        <li><b>Runs locally</b><span>Rendering, voices and transcription happen on your computer. No uploads, no queue.</span></li>
+        <li><b>Your own Claude</b><span>Scripts are written with the Claude Code you're already signed in to, or your own Anthropic API key.</span></li>
+        <li><b>Plain folders</b><span>Each reel is a folder of JSON and audio. Open it, edit it, back it up, delete it.</span></li>
+        <li><b>Spaces per topic</b><span>Keep AI explainers, gemstones or anything else apart, each with its own niche, look and voice.</span></li>
+      </ul>
+    </section>
+
+    <section id="install" class="install">
+      <h2>Get it running</h2>
+      <div class="term">
+        <div class="term-top"><span></span><span></span><span></span><button class="copy" type="button">Copy</button></div>
+        <pre><code>git clone https://github.com/hp-8/knowhy
+cd knowhy
+npm install
+npm run ui</code></pre>
+      </div>
+      <p class="needs">Then open <b>localhost:4321</b>. First run checks your tools and walks you through setup. Needs Node.js 20+ and FFmpeg; Claude Code and <a href="https://voicebox.sh">Voicebox</a> are optional. Built and tested on Windows so far.</p>
+      <p class="fine">Knowhy renders with <a href="https://remotion.dev">Remotion</a>, which is free for individuals and small companies; larger companies need a Remotion company license.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Made by <a href="https://harshpatadia.com">Harsh Patadia</a></span>
+    <span class="more">Also: <a href="https://swarmie.harshpatadia.com">Swarmie</a> · <a href="https://pitchcraft.harshpatadia.com">Pitchcraft</a> · <a href="https://learn.harshpatadia.com">LearnAI</a></span>
+  </footer>
+
+  <script>
+    // Type the sentence into the composer, then loop. Respects reduced motion.
+    const el = document.querySelector(".typed");
+    const text = el.dataset.text;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) el.textContent = text;
+    else {
+      let i = 0;
+      const tick = () => {
+        el.textContent = text.slice(0, i);
+        i = i > text.length + 40 ? 0 : i + 1; // pause on the full line, then retype
+        setTimeout(tick, i === 0 ? 400 : i > text.length ? 60 : 55);
+      };
+      tick();
+    }
+    document.querySelector(".copy").addEventListener("click", (e) => {
+      navigator.clipboard.writeText(document.querySelector(".term code").textContent);
+      e.target.textContent = "Copied";
+      setTimeout(() => (e.target.textContent = "Copy"), 1500);
+    });
+  </script>
+</body>
+</html>
