@@ -9,6 +9,7 @@ export const Scene = z.object({
   highlight: z.string().describe("The key word or number shown in yellow; empty if none"),
   items: z.array(z.string()).describe("Flow steps or List items (max 4, each max ~4 words); Chat: [question, short reply]; Myth: [belief, truth]; Term: [plain meaning, example]; Stat comparison: two 'label: number' entries; empty otherwise"),
   value: z.string().describe("Stat only: the number, e.g. '100,000'; empty otherwise"),
+  layout: z.string().describe("Optional layout id from the catalog for this scene type; empty = auto pick"),
 });
 
 export const Hook = z.object({

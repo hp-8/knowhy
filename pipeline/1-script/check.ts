@@ -1,4 +1,5 @@
 import { loadBank } from "../0-hooks/bank";
+import { layoutIds } from "./layouts";
 import { ScriptOut } from "./schema";
 
 /** Parse a drafted script and enforce rules the schema can't express. Throws with every problem found. */
@@ -16,6 +17,9 @@ export const checkScript = (raw: unknown): ScriptOut => {
     if (!familyIds.has(h.familyId)) errs.push(`unknown family "${h.familyId}"`);
     if (h.text.split(/\s+/).length > 10) errs.push(`hook over 10 words: "${h.text}"`);
   }
+  for (const [i, sc] of s.scenes.entries())
+    if (sc.layout && !layoutIds(sc.type).includes(sc.layout))
+      errs.push(`scene ${i + 1}: unknown ${sc.type} layout "${sc.layout}" (use ${layoutIds(sc.type).join(", ")} or "")`);
   if (s.scenes.length < 5 || s.scenes.length > 7) errs.push(`${s.scenes.length} scenes (want 5-7)`);
   if (s.scenes[0]?.type !== "Hook") errs.push("first scene is not Hook");
   if (s.scenes.at(-1)?.type !== "CTA") errs.push("last scene is not CTA");

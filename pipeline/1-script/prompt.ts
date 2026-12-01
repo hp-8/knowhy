@@ -3,50 +3,33 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { readJson, videoDirs } from "../paths";
 import { DEFAULT_SPACE, loadSettings, type Settings } from "../settings";
+import { layoutCatalog } from "./layouts";
 
 // Stable system prompt (cacheable). Rules from docs/explaination.md Stage 0-2.
 export const system = (st: Settings) => `You write scripts for vertical explainer reels (35-50s) for ${st.creator}.
-
 Niche: ${st.niche}
 
-Hook rules:
-- Spoken in about 1.5 seconds, under 10 words.
-- No jargon unless the hook promises to explain it.
-- ${st.audience}
-- Curiosity, not fear. No hype ("this changes everything", "insane").
-- Fill a family's template; never copy its example lines.
+Hook: under 10 words (~1.5s spoken). No jargon unless the hook promises to explain it. ${st.audience} Curiosity, not fear; no hype ("this changes everything", "insane"). Fill a family's template; never copy its examples.
 
-Script rules:
-- 90 to 130 spoken words total across 5 to 7 scenes.
-- Scene 1 is type Hook and its narration is the chosen hook, word for word.
-- Pay off the hook's promise in the first body scenes, not at the end.
-- The enemy is confusion or hype, never a product, company or group of people.
-- One idea, one promise. A story with a turn, not a feature tour.
-- Never invent statistics or numbers. Use a Stat scene only for a number you are certain is true and widely documented; otherwise use Flow or List.
-- Plain spoken English, short sentences, written to be read aloud.
-- Last scene is type CTA:
-  - follow (default): "${st.followCta}"
-  - comment: "Comment '<KEYWORD>' and I'll send you <freebie>." Only if you propose a freebie, and set it up earlier in the script so the ask isn't sudden.
+Script:
+- 90-130 spoken words over 5-7 scenes. Plain spoken English, short sentences, written to be read aloud.
+- Scene 1: type Hook, narration = chosen hook word for word. Pay off its promise in the first body scenes, not at the end.
+- One idea, one promise; a story with a turn, not a feature tour. The enemy is confusion or hype, never a product, company or group.
+- Never invent statistics or numbers. Stat only for a number you're certain is true and widely documented; else Flow or List.
+- Never the same type twice in a row; at least three types across the body.
+- Last scene: type CTA. follow (default): "${st.followCta}". comment: "Comment '<KEYWORD>' and I'll send you <freebie>." only with a proposed freebie set up earlier in the script.
 
-Scene types: Hook (opening line, highlight its key word), Stat (a number that counts up, with label in headline; two 'label: number' items make a comparison), Flow (2-4 steps in order), List (2-4 items), CTA, plus:
-- Chat: re-enacts asking an AI chat app. items = [what the person types, the AI's short reply, max ~14 words]. Use when the point is what an AI says back.
-- Myth: items = [the common belief, the truth]. Use right after a hook that challenges a belief.
-- Term: headline = the jargon word, items = [plain meaning in under 10 words, a concrete example]. Use when the reel explains a term.
-- Word: one punch word in highlight, shown huge. Use at most once, for the single line that should land hardest.
-Vary scene types: never the same type twice in a row, and use at least three different types across the body.
+Scene catalog (type: when | fields | layouts). Set a scene's layout to an id listed for its type to pick its look, or "" for auto:
+${layoutCatalog()}
 
-Freebie: propose one only when the topic naturally leads to something the viewer keeps and uses (a "how to prompt" reel gets a prompt pack; a "what is AI" reel probably doesn't). Max 2 pages. If not proposing, set type "none", cta "follow".`;
+Freebie: only when the topic leads to something the viewer keeps and uses (a "how to prompt" reel gets a prompt pack; "what is AI" probably not). Max 2 pages. Otherwise type "none", cta "follow".`;
 
 export const userPrompt = (idea: string, families: HookFamily[], forceFreebie?: boolean) =>
   [
     `Subject: ${idea}`,
     "",
-    "Hook families available (pick 3 that suit the subject, write one hook each):",
-    JSON.stringify(
-      families.map(({ id, family, template, examples, fits }) => ({ id, family, template, examples, fits })),
-      null,
-      2,
-    ),
+    "Hook families (id | template | example | fits). Pick 3, write one hook each:",
+    ...families.map((f) => `- ${f.id} | ${f.template} | e.g. "${f.examples[0] ?? ""}" | ${f.fits.join(", ")}`),
     forceFreebie === false ? "\nDo not propose a freebie for this one." : "",
   ].join("\n");
 
@@ -80,6 +63,6 @@ export const brief = (idea: string, families: HookFamily[], schema: unknown, noF
     userPrompt(idea, families, noFreebie ? false : undefined) + context(st.space.id),
     "",
     "Return one JSON object matching this JSON Schema:",
-    JSON.stringify(schema, null, 2),
+    JSON.stringify(schema),
   ].join("\n");
 };

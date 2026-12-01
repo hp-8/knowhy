@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { layoutIndex } from "../1-script/layouts";
 import type { ScriptFile } from "../1-script/save";
 import { ffmpeg } from "../3-audio/ffmpeg";
 import type { SceneTiming } from "../3-audio/match";
@@ -12,12 +13,12 @@ const PAUSE_MS = 500; // after every scene except the hook
 const TAIL_MS = 80; // keep the decay of the last word so it isn't clipped
 const TRANSITIONS = ["zoom", "whip", "wipe", "match"] as const;
 
-export type TimelineScene = ScriptFile["scenes"][number] & {
+export type TimelineScene = Omit<ScriptFile["scenes"][number], "layout"> & {
   from: number; // frame the scene starts on
   durationInFrames: number;
   words: Word[]; // times relative to the scene start
   transition: (typeof TRANSITIONS)[number] | null; // into the next scene
-  layout?: number; // force a layout variant (index into LAYOUTS[type]); otherwise picked automatically
+  layout?: number | string; // force a layout: index into LAYOUTS[type] or a layout id from the script ("" = auto)
 };
 export type Timeline = {
   fps: number;
@@ -47,8 +48,11 @@ export const buildTimeline = (dir: string): Timeline => {
     const end = Math.min(t.endMs + TAIL_MS, nextStart);
     const durationInFrames = Math.ceil((end - start + (i === 0 ? 0 : PAUSE_MS)) / msPerFrame);
     cuts.push({ start, len: end - start, padTo: durationInFrames * msPerFrame });
+    const { layout, ...sc } = script.scenes[i];
     const scene: TimelineScene = {
-      ...script.scenes[i],
+      ...sc,
+      // Resolve the script's layout id to an index here (bundled code may minify component names).
+      ...(layout && layoutIndex(sc.type, layout) !== undefined ? { layout: layoutIndex(sc.type, layout) } : {}),
       from,
       durationInFrames,
       words: words

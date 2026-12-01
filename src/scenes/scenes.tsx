@@ -147,7 +147,9 @@ export const LAYOUTS = {
  */
 export const pickLayout = (scene: TimelineScene, index: number, keyword: string): React.FC<P> => {
   const all: React.FC<P>[] = LAYOUTS[scene.type];
-  if (scene.layout !== undefined) return all[scene.layout % all.length];
+  if (typeof scene.layout === "number") return all[scene.layout % all.length];
+  const named = scene.layout ? all.find((c) => c.name === scene.layout) : undefined;
+  if (named) return named;
   if (scene.type === "Stat" && scene.items.length >= 2 && scene.items.every((i) => /:\s*\D*\d/.test(i))) return StatCompare;
   const seed = [...keyword].reduce((n, c) => n + c.charCodeAt(0), 0);
   return all[(seed + index) % all.length];

@@ -32,11 +32,17 @@ const recentFamilies = (n: number): Set<string> => {
   return new Set(ids);
 };
 
-/** Candidate families: not tired, not a draft, not used in the last few reels. */
-export const candidateFamilies = (recent = 3): HookFamily[] => {
+const RANK: Record<HookFamily["status"], number> = { fresh: 0, working: 1, tired: 2, draft: 3 };
+
+/**
+ * Candidate families: not tired, not a draft, not used in the last few reels; fresh before working,
+ * least recently checked first, capped at `max` so the brief stays small.
+ */
+export const candidateFamilies = (recent = 3, max = 4): HookFamily[] => {
   const usable = loadBank().families.filter((f) => f.status !== "tired" && f.status !== "draft");
   const skip = recentFamilies(recent);
   const fresh = usable.filter((f) => !skip.has(f.id));
   // Small bank: fall back to all usable rather than starve the picker.
-  return fresh.length >= 3 ? fresh : usable;
+  const pool = fresh.length >= 3 ? fresh : usable;
+  return [...pool].sort((a, b) => RANK[a.status] - RANK[b.status] || a.lastChecked.localeCompare(b.lastChecked)).slice(0, max);
 };
