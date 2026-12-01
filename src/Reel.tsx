@@ -8,6 +8,7 @@ import { getAvailableFonts } from "@remotion/google-fonts";
 import { useEffect, useState } from "react";
 import { continueRender, delayRender } from "remotion";
 import { applyBrand, colors, type } from "./theme/tokens";
+import { itemFrames } from "./motion/presets";
 
 export type ReelProps = { timeline: Timeline | null };
 
@@ -79,6 +80,23 @@ const useBrandFont = (font: string | undefined) => {
   }, [font, handle]);
 };
 
+/** Code-made SFX (public/sfx, from pipeline/sfx/generate.ts) on the frames visuals already land on. Kept low under the voice. */
+const Sfx: React.FC<{ reel: Timeline }> = ({ reel }) => {
+  const hits: { at: number; sound: string; volume: number }[] = [];
+  reel.scenes.forEach((s, i) => {
+    if (i === 0) hits.push({ at: 0, sound: "riser", volume: 0.18 });
+    if (s.transition) hits.push({ at: s.from + s.durationInFrames - OUT, sound: "whoosh", volume: 0.25 });
+    if (s.type === "Hook" || s.type === "CTA" || !s.items?.length) return;
+    const sound = s.type === "List" || s.type === "Stat" ? "tick" : "pop";
+    for (const at of itemFrames(s.words, s.items, reel.fps)) hits.push({ at: s.from + at, sound, volume: 0.2 });
+  });
+  return hits.map((h, i) => (
+    <Sequence key={`sfx${i}`} name={`sfx ${h.sound}`} from={h.at} durationInFrames={reel.fps * 2}>
+      <Audio src={staticFile(`sfx/${h.sound}.wav`)} volume={h.volume} />
+    </Sequence>
+  ));
+};
+
 export const Reel: React.FC<ReelProps> = ({ timeline }) => {
   const { durationInFrames } = useVideoConfig();
   applyBrand(timeline?.brand);
@@ -107,6 +125,7 @@ export const Reel: React.FC<ReelProps> = ({ timeline }) => {
         ) : null,
       )}
       <Progress total={durationInFrames} />
+      {timeline.sfx !== false && <Sfx reel={timeline} />}
       <Audio src={staticFile(`current/${timeline.audio.split("/").pop()}`)} />
     </AbsoluteFill>
   );
