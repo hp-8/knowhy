@@ -1,6 +1,7 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Timeline, TimelineScene } from "../../pipeline/4-timeline/build";
 import { itemFrames, pop, spokenAt } from "../motion/presets";
+import { DrawBox, drawn, focus, stroke } from "../motion/draw";
 import { Words } from "../motion/Words";
 import { colors, glass, safe, type as t } from "../theme/tokens";
 
@@ -140,8 +141,8 @@ export const FlowPipeline: React.FC<P> = ({ scene }) => {
           const p = pop(frame, fps, at[i], "snappy");
           const lit = frame >= at[i];
           return (
-            <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 34, opacity: interpolate(p, [0, 1], [0.35, 1]) }}>
-              <div style={{ width: 120, height: 120, borderRadius: 60, ...glass, display: "grid", placeItems: "center", ...font(52, t.weight), color: lit ? colors.accent : colors.muted, scale: interpolate(p, [0, 1], [0.8, 1]) }}>{i + 1}</div>
+            <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 34, opacity: interpolate(p, [0, 1], [0.35, 1]) * focus(frame, at, i, 0.5) }}>
+              <div style={{ position: "relative", width: 120, height: 120, borderRadius: 60, ...glass, border: "none", display: "grid", placeItems: "center", ...font(52, t.weight), color: lit ? colors.accent : colors.muted, scale: interpolate(p, [0, 1], [0.8, 1]) }}><DrawBox k={drawn(frame, at[i], 14)} color={lit ? colors.accent : colors.connector} radius={60} />{i + 1}</div>
               <div style={{ ...font(n > 3 ? 38 : 44), textAlign: "center", padding: "0 8px" }}>{it}</div>
             </div>
           );
@@ -173,7 +174,7 @@ export const FlowCycle: React.FC<P> = ({ scene }) => {
           const p = pop(frame, fps, at[i], "punchy");
           return (
             <div key={i} style={{ position: "absolute", left: `calc(50% + ${Math.cos(a) * R}px)`, top: `calc(50% + ${Math.sin(a) * R}px)`, translate: "-50% -50%",
-              ...glass, padding: "22px 30px", ...font(42), textAlign: "center", maxWidth: 340, opacity: p, scale: interpolate(p, [0, 1], [0.6, 1]) }}>{it}</div>
+              ...glass, padding: "22px 30px", ...font(42), textAlign: "center", maxWidth: 340, opacity: p * focus(frame, at, i), scale: interpolate(p, [0, 1], [0.6, 1]) }}>{it}</div>
           );
         })}
       </div>
@@ -196,8 +197,9 @@ export const ListGrid: React.FC<P> = ({ scene }) => {
         {items.map((it, i) => {
           const p = pop(frame, fps, at[i], "snappy");
           return (
-            <div key={i} style={{ ...glass, aspectRatio: items.length === 3 && i === 2 ? "auto" : "1", gridColumn: items.length === 3 && i === 2 ? "1 / -1" : undefined, minHeight: 240, padding: 34, display: "flex", flexDirection: "column", justifyContent: "space-between", opacity: p,
+            <div key={i} style={{ ...glass, border: "none", position: "relative", aspectRatio: items.length === 3 && i === 2 ? "auto" : "1", gridColumn: items.length === 3 && i === 2 ? "1 / -1" : undefined, minHeight: 240, padding: 34, display: "flex", flexDirection: "column", justifyContent: "space-between", opacity: p * focus(frame, at, i),
               transform: `perspective(1200px) rotateX(${interpolate(p, [0, 1], [70, 0])}deg)`, transformOrigin: "bottom" }}>
+              <DrawBox k={drawn(frame, at[i], 16, 0)} color={colors.connector} />
               <div style={{ ...font(64, t.weight), color: colors.accent }}>0{i + 1}</div>
               <div style={font(48)}>{it}</div>
             </div>
@@ -219,12 +221,14 @@ export const ListCheck: React.FC<P> = ({ scene }) => {
       <Words text={scene.headline} highlight={scene.highlight} size={72} align="left" />
       <div style={{ display: "flex", flexDirection: "column", gap: 34 }}>
         {items.map((it, i) => {
-          const tick = interpolate(frame, [at[i], at[i] + 10], [0, 1], clamp);
+          const box = drawn(frame, at[i], 10); // outline writes itself, fills, then the tick draws
+          const tick = interpolate(frame, [at[i] + 6, at[i] + 14], [0, 1], clamp);
           const on = pop(frame, fps, at[i], "snappy");
           return (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 34, opacity: interpolate(on, [0, 1], [0.32, 1]) }}>
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 34, opacity: interpolate(on, [0, 1], [0.32, 1]) * focus(frame, at, i, 0.55) }}>
               <svg width={88} height={88} viewBox="0 0 88 88" style={{ flex: "none" }}>
-                <rect x={4} y={4} width={80} height={80} rx={22} fill={tick > 0 ? colors.accent : "none"} stroke={tick > 0 ? colors.accent : "rgba(255,255,255,0.25)"} strokeWidth={5} />
+                <rect x={4} y={4} width={80} height={80} rx={22} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth={5} />
+                <rect x={4} y={4} width={80} height={80} rx={22} fill={colors.accent} fillOpacity={tick >= 1 ? 1 : 0} stroke={colors.accent} strokeWidth={5} {...stroke(box)} />
                 <path d="M24 46 L38 60 L64 30" fill="none" stroke={colors.bg} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tick} />
               </svg>
               <div style={{ ...font(56), translate: `${interpolate(on, [0, 1], [20, 0])}px 0` }}>{it}</div>

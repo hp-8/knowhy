@@ -1,6 +1,7 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Timeline, TimelineScene } from "../../pipeline/4-timeline/build";
 import { itemFrames, pop, spokenAt } from "../motion/presets";
+import { DrawBox, DrawLine, drawn, focus, stroke } from "../motion/draw";
 import { Words } from "../motion/Words";
 import { colors, glass, safe, type as t } from "../theme/tokens";
 import { Chat, FlowCycle, FlowPipeline, HookCard, HookPoster, ListCheck, ListGrid, Myth, StatBar, StatCompare, Term, Word } from "./layouts";
@@ -67,10 +68,12 @@ export const Flow: React.FC<P> = ({ scene }) => {
         {scene.items.map((it, i) => {
           const p = pop(frame, fps, at[i], "snappy");
           return (
-            <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-              {i > 0 && <div style={{ width: 6, height: 70, borderRadius: 3, background: colors.connector, scale: `1 ${interpolate(frame, [at[i] - 8, at[i]], [0, 1], clamp)}`, transformOrigin: "top", boxShadow: `0 0 18px ${colors.connector}` }} />}
-              <div style={{ ...glass, padding: "30px 56px", fontFamily: t.family, fontWeight: 700, fontSize: 54, color: colors.text, opacity: p, scale: interpolate(p, [0, 1], [0.8, 1]), translate: `0 ${interpolate(p, [0, 1], [40, 0])}px` }}>
-                {it}
+            <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", opacity: focus(frame, at, i) }}>
+              {/* Arrow writes itself down into the step as the step is spoken. */}
+              {i > 0 && <DrawLine k={drawn(frame, at[i], 10, 8)} x1={20} y1={4} x2={20} y2={62} color={colors.connector} arrow />}
+              <div style={{ position: "relative", ...glass, border: "none", padding: "30px 56px", fontFamily: t.family, fontWeight: 700, fontSize: 54, color: colors.text }}>
+                <DrawBox k={drawn(frame, at[i], 14, 0)} color={colors.connector} />
+                <span style={{ opacity: p, display: "inline-block", translate: `0 ${interpolate(p, [0, 1], [20, 0])}px` }}>{it}</span>
               </div>
             </div>
           );
@@ -92,7 +95,11 @@ export const List: React.FC<P> = ({ scene }) => {
         {scene.items.map((it, i) => {
           const p = pop(frame, fps, at[i], "snappy");
           return (
-            <div key={i} style={{ ...glass, display: "flex", alignItems: "center", gap: 36, padding: "30px 40px", opacity: p, translate: `${interpolate(p, [0, 1], [260, 0])}px 0` }}>
+            <div key={i} style={{ ...glass, position: "relative", display: "flex", alignItems: "center", gap: 36, padding: "30px 40px", opacity: p * focus(frame, at, i), translate: `${interpolate(p, [0, 1], [260, 0])}px 0` }}>
+              {/* Accent underline writes itself along the card's bottom edge on the spoken word. */}
+              <svg style={{ position: "absolute", left: 40, right: 40, bottom: 10, width: "calc(100% - 80px)", height: 8, overflow: "visible" }} viewBox="0 0 100 8" preserveAspectRatio="none">
+                <path d="M0 4 L100 4" stroke={colors.accent} strokeWidth={5} vectorEffect="non-scaling-stroke" strokeLinecap="round" fill="none" {...stroke(drawn(frame, at[i] + 4, 14, 0))} />
+              </svg>
               <div style={{ flex: "none", width: 84, height: 84, borderRadius: 42, background: colors.accent, color: colors.bg, display: "grid", placeItems: "center", fontFamily: t.family, fontWeight: t.weight, fontSize: 48, scale: interpolate(pop(frame, fps, at[i] + 3, "punchy"), [0, 1], [0, 1]) }}>
                 {i + 1}
               </div>

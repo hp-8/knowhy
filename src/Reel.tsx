@@ -7,7 +7,7 @@ import { Background } from "./theme/Background";
 import { getAvailableFonts } from "@remotion/google-fonts";
 import { useEffect, useState } from "react";
 import { continueRender, delayRender } from "remotion";
-import { applyBrand, colors, type } from "./theme/tokens";
+import { applyBrand, colors, safe, type } from "./theme/tokens";
 
 export type ReelProps = { timeline: Timeline | null };
 
@@ -17,7 +17,8 @@ const ease = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easi
 
 // Scenes sit back to back (no overlap) so they stay locked to the narration.
 // Each transition = the outgoing scene's exit + the incoming scene's entrance.
-// chisle: "match" is a scale-through continuity move, not a true shared-element match cut yet.
+// "match" = continuity: the outgoing scene recedes while its key element (Carry, below) lifts out of it
+// and lands where the next scene's headline sits, so the idea visibly carries across the cut.
 const motion = (kind: TimelineScene["transition"], t: number, out: boolean): React.CSSProperties => {
   // t: 0→1 through the move. Exits run 0→1 forward, entrances 1→0 (arriving).
   switch (kind) {
@@ -53,6 +54,25 @@ const SceneShell: React.FC<{ scene: TimelineScene; index: number; enter: Timelin
 const Wipe: React.FC = () => {
   const frame = useCurrentFrame();
   return <AbsoluteFill style={{ background: colors.accent, translate: `0 ${interpolate(frame, [0, 14], [100, -100], ease)}%`, rotate: "-4deg", scale: 1.3 }} />;
+};
+
+/** The scene's key element: highlight word, else the stat value. */
+const keyOf = (s: TimelineScene) => (s.highlight || s.value || "").replace(/[?.!,]+$/, "").trim();
+const CARRY = 22; // frames: starts 8 before the boundary, ends 14 into the next scene
+
+/** Manim-style carry: key element travels from scene N's centre to scene N+1's headline slot, then hands off. */
+const Carry: React.FC<{ text: string }> = ({ text }) => {
+  const frame = useCurrentFrame();
+  const { height } = useVideoConfig();
+  const k = interpolate(frame, [0, CARRY - 6], [0, 1], ease);
+  const size = interpolate(k, [0, 1], [Math.min(220, 1400 / Math.max(text.length, 4)), 72]);
+  const y = interpolate(k, [0, 1], [height / 2, safe.top + 60]);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: y, translate: "0 -50%", textAlign: "center", fontFamily: type.family, fontWeight: type.weight, fontSize: size, color: colors.accent, letterSpacing: "-0.04em",
+        opacity: interpolate(frame, [0, 3, CARRY - 5, CARRY], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), textShadow: `0 0 40px ${colors.accent}55` }}>{text}</div>
+    </AbsoluteFill>
+  );
 };
 
 const Progress: React.FC<{ total: number }> = ({ total }) => {
@@ -103,6 +123,13 @@ export const Reel: React.FC<ReelProps> = ({ timeline }) => {
         s.transition === "wipe" ? (
           <Sequence key={`w${i}`} name="wipe" from={s.from + s.durationInFrames - 7} durationInFrames={14}>
             <Wipe />
+          </Sequence>
+        ) : null,
+      )}
+      {timeline.scenes.map((s, i) =>
+        s.transition === "match" && keyOf(s) ? (
+          <Sequence key={`c${i}`} name="carry" from={s.from + s.durationInFrames - 8} durationInFrames={CARRY}>
+            <Carry text={keyOf(s)} />
           </Sequence>
         ) : null,
       )}
