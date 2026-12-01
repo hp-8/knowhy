@@ -29,6 +29,33 @@ const postCaptions = (s: ScriptFile) => {
   };
 };
 
+/** Review stills: scene start, mid, and last reveal, as small JPEGs plus review/frames.json (frame → scene → spoken text). */
+export const reviewStills = async (dir: string) => {
+  stage(dir);
+  const timeline = readJson<Timeline>(join(dir, "timeline.json"));
+  const outDir = join(dir, "review");
+  mkdirSync(outDir, { recursive: true });
+  const serveUrl = await bundle({ entryPoint: join(ROOT, "src", "index.ts") });
+  const inputProps = { timeline };
+  const composition = await selectComposition({ serveUrl, id: "Reel", inputProps });
+  const msPerFrame = 1000 / timeline.fps;
+  const frames = [];
+  for (const [i, s] of timeline.scenes.entries()) {
+    const lastWord = s.words.at(-1);
+    const reveal = lastWord ? Math.round(lastWord.startMs / msPerFrame) + 8 : s.durationInFrames - 10;
+    const picks = { start: 8, mid: Math.floor(s.durationInFrames / 2), reveal };
+    for (const [moment, local] of Object.entries(picks)) {
+      const rel = Math.max(0, Math.min(s.durationInFrames - 1, local));
+      const file = `s${i + 1}-${moment}.jpg`;
+      await renderStill({ serveUrl, composition, inputProps, frame: s.from + rel, output: join(outDir, file), imageFormat: "jpeg", jpegQuality: 70, scale: 540 / composition.width });
+      const spoken = s.words.filter((w) => w.startMs <= rel * msPerFrame).map((w) => w.text).join(" ");
+      frames.push({ file, frame: s.from + rel, second: +((s.from + rel) / timeline.fps).toFixed(2), scene: i + 1, type: s.type, layout: s.layout ?? null, moment, spoken, narration: s.narration });
+    }
+  }
+  writeFileSync(join(outDir, "frames.json"), JSON.stringify(frames, null, 2) + "\n");
+  console.log(`Wrote ${frames.length} stills and frames.json to ${outDir}`);
+};
+
 export const render = async (dir: string, previewOnly: boolean) => {
   stage(dir);
   const script = readJson<ScriptFile>(join(dir, "script.json"));
