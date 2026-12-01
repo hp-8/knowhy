@@ -9,10 +9,17 @@ const HOOK_LEAD_MS = 30; // first word must start within this
 
 export const processAudio = async (dir: string) => {
   const script = JSON.parse(readFileSync(join(dir, "script.json"), "utf8")) as ScriptFile;
+  let t = Date.now();
+  const step = (name: string) => {
+    console.log(`  ${name}: ${((Date.now() - t) / 1000).toFixed(1)}s`);
+    t = Date.now();
+  };
   const { clean, whisper } = cleanAudio(dir);
+  step("clean");
 
   console.log("Transcribing (first run downloads whisper.cpp and the model)…");
   let words = await transcribeWords(whisper);
+  step("transcribe");
   rmSync(whisper);
   if (!words.length) throw new Error("No speech found in the recording.");
 
@@ -23,9 +30,11 @@ export const processAudio = async (dir: string) => {
     words = words.map((w) => ({ ...w, startMs: w.startMs - lead, endMs: w.endMs - lead }));
   }
 
+  step("trim");
   const scenes = matchScenes(script.scenes, words);
   writeFileSync(join(dir, "audio", "words.json"), JSON.stringify(words, null, 2) + "\n");
   writeFileSync(join(dir, "audio", "scenes.json"), JSON.stringify(scenes, null, 2) + "\n");
+  step("match");
 
   console.log(`\n${words.length} words, ${(words.at(-1)!.endMs / 1000).toFixed(1)}s\n`);
   for (const s of scenes) {
