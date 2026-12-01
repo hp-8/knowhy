@@ -4,7 +4,7 @@ import { z } from "zod";
 import { candidateFamilies } from "./0-hooks/bank";
 import { checkScript } from "./1-script/check";
 import { brief } from "./1-script/prompt";
-import { generateVoice, saveVoiceConfig, loadVoiceConfig, type VoiceOpts } from "./2-voice/run";
+import { FAST_VOICE, generateVoice, saveVoiceConfig, loadVoiceConfig, type VoiceOpts } from "./2-voice/run";
 import { createClone, createPreset, ENGINES, listPresets, listProfiles, type Engine } from "./2-voice/voicebox";
 import { processAudio } from "./3-audio/run";
 import { buildTimeline } from "./4-timeline/build";
@@ -31,8 +31,9 @@ const USAGE = `Usage:
                      [--pack <id>]           style pack: default|chalkboard|paper|blueprint (else rotates)
 
 Voice: record yourself (drop files in audio/raw/), or generate with Voicebox (app must be open):
-  npm run reel -- voice <video> [--voice <name>] [--engine <e>] [--tempo 1.1] [--default] [--force]
-                                             generate every scene, then run audio. --default saves the choices
+  npm run reel -- voice <video> [--voice <name>] [--engine <e>] [--tempo 1.1] [--default] [--force] [--fast [am_michael]]
+                                             generate every scene (3 at a time, cached), then run audio. --default saves the choices
+                                             --fast: Kokoro preset (82M), seconds on CPU instead of minutes
   npm run reel -- voices                     list your Voicebox voices
   npm run reel -- voice-add <name> --preset kokoro:am_michael       a ready-made voice
   npm run reel -- voice-add <name> --clone <sample.wav> [--engine qwen] ["exact words in the sample"]
@@ -148,13 +149,20 @@ const main = async () => {
     const dir = resolve(args[0] ?? "");
     const flag = (k: string) => { const i = args.indexOf(k); return i > 0 ? args[i + 1] : undefined; };
     const opts: VoiceOpts = { voice: flag("--voice"), engine: engine(flag("--engine")), tempo: flag("--tempo") ? Number(flag("--tempo")) : undefined };
+    // --fast [kokoro voice id]: Kokoro preset, seconds instead of minutes on CPU. Not saved by --default.
+    const fast = args.includes("--fast") ? (flag("--fast")?.match(/^[a-z]{2}_\w+$/) ? flag("--fast") : FAST_VOICE) : undefined;
     if (args.includes("--default")) {
       saveVoiceConfig({ ...loadVoiceConfig(), ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) });
       console.log("Saved as your default voice.");
     }
-    await generateVoice(dir, opts, args.includes("--force"));
+    let t = Date.now();
+    const step = (name: string) => { console.log(`${name}: ${((Date.now() - t) / 1000).toFixed(1)}s`); t = Date.now(); };
+    await generateVoice(dir, { ...opts, fast }, args.includes("--force"));
+    step("Voice step");
     await processAudio(dir);
+    step("Audio step");
     buildTimeline(dir);
+    step("Timeline step");
     return;
   }
 

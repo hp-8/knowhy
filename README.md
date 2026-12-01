@@ -99,6 +99,7 @@ Then pick a voice:
 ```bash
 npm run reel -- audio tokens                           # your own recording
 npm run reel -- voice tokens --voice michael --tempo 1.1   # or a generated voice
+npm run reel -- voice tokens --fast                         # quick draft: Kokoro am_michael, seconds on CPU
 ```
 
 Watch it in Remotion Studio, then render:
@@ -120,7 +121,7 @@ npm run reel -- audio <video>                  clean, transcribe, align, then bu
 npm run reel -- timeline <video>               rebuild timeline.json and the narration track
 npm run reel -- preview <video>                open the reel in Remotion Studio
 npm run reel -- render <video> [--preview]     stills and 3s clip; without --preview also mp4, cover, captions
-npm run reel -- voice <video> [--voice <name>] [--tempo 1.1] [--engine <e>] [--default] [--force]
+npm run reel -- voice <video> [--voice <name>] [--tempo 1.1] [--engine <e>] [--default] [--force] [--fast [voice_id]]
 npm run reel -- voices                         list your voices
 npm run reel -- presets kokoro                 browse ready-made voices
 npm run reel -- voice-add <name> --preset kokoro:am_michael
