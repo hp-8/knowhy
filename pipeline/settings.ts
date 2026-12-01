@@ -11,7 +11,7 @@ import { ROOT } from "./paths";
 export type Brand = { bg: string; accent: string; connector: string; text: string; muted: string; font: string };
 export type VoiceDefault = { ai: boolean; voice?: string; tempo?: number };
 export type Space = { id: string; name: string; niche: string; audience: string; followCta: string; brand: Brand; voice: VoiceDefault };
-type Global = { creator: string; scriptWriter: "claude-code" | "api-key" };
+type Global = { creator: string; scriptWriter: "claude-code" | "api-key"; sfx?: boolean }; // sfx: false turns off reel sound effects
 export type Settings = Global & Omit<Space, "id" | "name"> & { space: { id: string; name: string } };
 
 const GLOBAL_DEFAULTS: Global = { creator: "Harsh Patadia", scriptWriter: "claude-code" };
@@ -87,12 +87,12 @@ export const loadSettings = (spaceId?: string): Settings => {
   const g = { ...GLOBAL_DEFAULTS, ...(read<Partial<Global>>(SETTINGS_FILE) ?? {}) };
   const s = getSpace(spaceId);
   const { id, name, ...rest } = s;
-  return { creator: g.creator, scriptWriter: g.scriptWriter, ...rest, space: { id, name } };
+  return { creator: g.creator, scriptWriter: g.scriptWriter, sfx: g.sfx, ...rest, space: { id, name } };
 };
 
 /** Saves the global part to settings.json and the rest to the current space. */
 export const saveSettings = (s: Settings) => {
-  write(SETTINGS_FILE, { creator: s.creator, scriptWriter: s.scriptWriter });
+  write(SETTINGS_FILE, { creator: s.creator, scriptWriter: s.scriptWriter, sfx: s.sfx });
   const f = loadSpaces();
   if (!read(SPACES_FILE)) saveSpaces(f); // first save: persist the migrated space
   updateSpace(f.current, { niche: s.niche, audience: s.audience, followCta: s.followCta, brand: s.brand, voice: s.voice });
