@@ -41,7 +41,7 @@ const body = async (req: IncomingMessage) => {
   return raw ? JSON.parse(raw) : {};
 };
 
-const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".png": "image/png", ".wav": "audio/wav", ".webm": "audio/webm", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".json": "application/json" };
+const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".png": "image/png", ".wav": "audio/wav", ".webm": "audio/webm", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".json": "application/json", ".ogg": "audio/ogg" };
 /** Stream a file from inside `base`, with range support so video and audio can seek. */
 const serveFile = (req: IncomingMessage, res: ServerResponse, base: string, rel: string) => {
   const path = normalize(join(base, decodeURIComponent(rel)));
@@ -193,7 +193,9 @@ void createVite({
     // Reel files (video, cover, stills, recordings) and the staged preview the Player reads.
     const file = /^\/files\/([^/]+)\/(.+)$/.exec(req.url?.split("?")[0] ?? "");
     if (file) { try { return serveFile(req, res, reelDir(decodeURIComponent(file[1])), file[2]); } catch (e) { return fail(e as Error); } }
-    if (req.url?.startsWith("/current/")) return serveFile(req, res, join(ROOT, "public", "current"), req.url.slice(9).split("?")[0]);
+    // Remotion's public/ assets (staged preview + sfx) that staticFile() points at; Vite's own root is ui/.
+    const pub = /^\/(current|sfx)\/(.+)$/.exec(req.url?.split("?")[0] ?? "");
+    if (pub) return serveFile(req, res, join(ROOT, "public", pub[1]), pub[2]);
     vite.middlewares(req, res);
   }).listen(PORT, "127.0.0.1", () => console.log(`\n  Knowhy is running. Open http://localhost:${PORT}\n`)),
 );
