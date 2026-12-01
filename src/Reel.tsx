@@ -7,7 +7,7 @@ import { Background } from "./theme/Background";
 import { getAvailableFonts } from "@remotion/google-fonts";
 import { useEffect, useState } from "react";
 import { continueRender, delayRender } from "remotion";
-import { applyBrand, colors, type } from "./theme/tokens";
+import { applyBrand, applyPack, colors, type } from "./theme/tokens";
 import { itemFrames } from "./motion/presets";
 
 export type ReelProps = { timeline: Timeline | null };
@@ -99,7 +99,8 @@ const Sfx: React.FC<{ reel: Timeline }> = ({ reel }) => {
 
 export const Reel: React.FC<ReelProps> = ({ timeline }) => {
   const { durationInFrames } = useVideoConfig();
-  applyBrand(timeline?.brand);
+  applyPack(timeline?.pack);
+  if (!timeline?.pack || timeline.pack === "default") applyBrand(timeline?.brand); // other packs own their palette
   useBrandFont(timeline?.brand?.font);
   if (!timeline)
     return (

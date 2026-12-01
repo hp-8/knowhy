@@ -21,6 +21,6 @@ export const RemotionRoot: React.FC = () => (
       return timeline ? { props: { timeline }, durationInFrames: timeline.durationInFrames, fps: timeline.fps } : {};
     }}
   />
-  <Composition id="Gallery" component={Gallery} durationInFrames={GALLERY_FRAMES} fps={video.fps} width={video.width} height={video.height} />
+  <Composition id="Gallery" component={Gallery} durationInFrames={GALLERY_FRAMES} fps={video.fps} width={video.width} height={video.height} defaultProps={{ pack: "default" }} />
   </>
 );

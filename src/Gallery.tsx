@@ -3,7 +3,7 @@ import type { TimelineScene } from "../pipeline/4-timeline/build";
 import { StatCompare } from "./scenes/layouts";
 import { LAYOUTS } from "./scenes/scenes";
 import { Background } from "./theme/Background";
-import { colors, type as t } from "./theme/tokens";
+import { applyPack, colors, type as t } from "./theme/tokens";
 
 // Every layout once, with sample content, for reviewing the look in Studio (composition "Gallery").
 // No audio: items fall back to evenly staggered timing.
@@ -36,7 +36,8 @@ const Label: React.FC<{ text: string }> = ({ text }) => (
   <div style={{ position: "absolute", top: 70, left: 70, padding: "14px 26px", borderRadius: 40, background: "rgba(0,0,0,0.55)", color: colors.text, fontFamily: t.family, fontWeight: 700, fontSize: 36, letterSpacing: "0.02em" }}>{text}</div>
 );
 
-export const Gallery: React.FC = () => {
+export const Gallery: React.FC<{ pack?: string }> = ({ pack }) => {
+  applyPack(pack); // preview any style pack: --props={"pack":"paper"}
   const reel = { keyword: "tokens", cta: "follow" as const };
   return (
     <AbsoluteFill>

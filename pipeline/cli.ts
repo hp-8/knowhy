@@ -28,6 +28,7 @@ const USAGE = `Usage:
   npm run reel -- render <video> [--preview] stills + first 3s clip; without --preview also reel.mp4, cover, captions
   npm run reel -- stills <video>            small review stills (start, mid, last reveal per scene) + review/frames.json
   npm run reel -- timeline <video>           rebuild timeline.json and audio/narration.wav
+                     [--pack <id>]           style pack: default|chalkboard|paper|blueprint (else rotates)
 
 Voice: record yourself (drop files in audio/raw/), or generate with Voicebox (app must be open):
   npm run reel -- voice <video> [--voice <name>] [--engine <e>] [--tempo 1.1] [--default] [--force]
@@ -138,7 +139,8 @@ const main = async () => {
   if (cmd === "stills") return reviewStills(resolve(args[0] ?? ""));
 
   if (cmd === "timeline") {
-    buildTimeline(resolve(args[0] ?? ""));
+    const p = args.indexOf("--pack");
+    buildTimeline(resolve(args[0] ?? ""), p > 0 ? args[p + 1] : undefined);
     return;
   }
 

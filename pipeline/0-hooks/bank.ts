@@ -22,15 +22,19 @@ export const loadBank = (): Bank => {
   return readJson<Bank>(existsSync(full) ? full : join(HOOK_BANK, "hooks.sample.json"));
 };
 
-/** Families used by the last `n` reels. */
-const recentFamilies = (n: number): Set<string> => {
-  const ids = videoDirs()
-    .map((d) => join(d, "script.json"))
+/** Values read from `file` in the last `n` reels (newest first), skipping `exclude` (the reel being built). */
+export const recentValues = <T,>(file: string, get: (json: T) => string | undefined, n: number, exclude?: string): string[] =>
+  videoDirs()
+    .filter((d) => d !== exclude)
+    .map((d) => join(d, file))
     .filter(existsSync)
     .slice(0, n)
-    .map((p) => readJson<{ hook: { familyId: string } }>(p).hook.familyId);
-  return new Set(ids);
-};
+    .map((p) => get(readJson<T>(p)))
+    .filter((v): v is string => !!v);
+
+/** Families used by the last `n` reels. */
+const recentFamilies = (n: number): Set<string> =>
+  new Set(recentValues<{ hook: { familyId: string } }>("script.json", (s) => s.hook.familyId, n));
 
 const RANK: Record<HookFamily["status"], number> = { fresh: 0, working: 1, tired: 2, draft: 3 };
 
