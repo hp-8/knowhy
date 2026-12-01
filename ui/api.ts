@@ -1,11 +1,11 @@
-import type { Settings } from "../pipeline/settings";
+import type { Settings, Space, VoiceDefault } from "../pipeline/settings";
 import type { Check } from "../pipeline/setup/checks";
 
 import type { Timeline } from "../pipeline/4-timeline/build";
 import type { Job } from "./jobs";
 import type { ReelDetail, ReelSummary } from "./reels";
 
-export type { Settings, Check, Timeline, Job, ReelDetail, ReelSummary };
+export type { Settings, Check, Timeline, Job, ReelDetail, ReelSummary, Space };
 export type SettingsRes = { settings: Settings; defaults: Settings; firstRun: boolean; hasApiKey: boolean };
 
 const enc = encodeURIComponent;
@@ -38,7 +38,11 @@ export const api = {
     if (!res.ok) throw new Error((await res.json()).error ?? "Upload failed");
   },
   matchAudio: (id: string) => call<Job>(`/api/reels/${enc(id)}/audio`, { method: "POST" }),
-  voices: () => call<{ voices: string[] | null; default: { voice?: string; tempo?: number } }>("/api/voices"),
+  voices: () => call<{ voices: string[] | null; default: VoiceDefault }>("/api/voices"),
+  setVoice: (patch: Partial<VoiceDefault>) => call<VoiceDefault>("/api/spaces/voice", { method: "PUT", body: JSON.stringify(patch) }),
+  spaces: () => call<{ current: string; spaces: Space[] }>("/api/spaces"),
+  createSpace: (s: Pick<Space, "name" | "niche" | "audience" | "followCta">) => call<Space>("/api/spaces", { method: "POST", body: JSON.stringify(s) }),
+  setSpace: (id: string) => call("/api/spaces/current", { method: "PUT", body: JSON.stringify({ id }) }),
   generateVoice: (id: string, voice: string, tempo: number) => call<Job>(`/api/reels/${enc(id)}/voice`, { method: "POST", body: JSON.stringify({ voice, tempo }) }),
   stage: (id: string) => call<Timeline>(`/api/reels/${enc(id)}/stage`, { method: "POST" }),
   render: (id: string) => call<Job>(`/api/reels/${enc(id)}/render`, { method: "POST" }),

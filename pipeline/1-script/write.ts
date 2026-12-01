@@ -66,15 +66,16 @@ const viaApi = async (prompt: string): Promise<string> => {
  * One sentence in, a checked script saved to its own video folder out.
  * Failed checks go back to the writer with the exact problems, up to ATTEMPTS times.
  */
-export const writeReel = async (idea: string, noFreebie = false, log: (s: string) => void = console.log) => {
-  const write = loadSettings().scriptWriter === "api-key" ? viaApi : viaClaudeCode;
-  const base = brief(idea, candidateFamilies(), SCHEMA, noFreebie) + "\n\nReply with the JSON object only.";
+export const writeReel = async (idea: string, noFreebie = false, log: (s: string) => void = console.log, spaceId?: string) => {
+  const st = loadSettings(spaceId);
+  const write = st.scriptWriter === "api-key" ? viaApi : viaClaudeCode;
+  const base = brief(idea, candidateFamilies(), SCHEMA, noFreebie, st.space.id) + "\n\nReply with the JSON object only.";
   let prompt = base;
   for (let i = 1; i <= ATTEMPTS; i++) {
     log(i === 1 ? "Writing the script…" : `Fixing the script (try ${i} of ${ATTEMPTS})…`);
     const text = await write(prompt);
     try {
-      const s = toScriptFile(idea, checkScript(extractJson(text)));
+      const s = toScriptFile(idea, checkScript(extractJson(text)), st.space.id);
       let dir = join(VIDEOS, `${s.createdAt.slice(0, 10)}-${s.keyword}`);
       for (let n = 2; existsSync(dir); n++) dir = join(VIDEOS, `${s.createdAt.slice(0, 10)}-${s.keyword}-${n}`);
       saveScript(dir, s);

@@ -11,7 +11,7 @@ const FILTERS: { id: "all" | ReelSummary["status"]; label: string }[] = [
   { id: "rendered", label: "Rendered" },
 ];
 
-export const Home = () => {
+export const Home = ({ space }: { space: string }) => {
   const [reels, setReels] = useState<ReelSummary[] | null>(null);
   const [err, setErr] = useState("");
   const [f, setF] = useState<(typeof FILTERS)[number]["id"]>("all");
@@ -22,10 +22,11 @@ export const Home = () => {
     <main className="home">
       <section className="hero">
         <div>
+          <span className="space-tag">{space}</span>
           <h1>Turn one sentence into a reel.</h1>
           <p>Script, voice, captions and motion, made on this computer.</p>
         </div>
-        <Composer />
+        <Composer examples={space === "AI explainers"} />
       </section>
       <div className="bar">
         <h2>Your reels</h2>
@@ -57,7 +58,7 @@ export const Home = () => {
 const EXAMPLES = ["Why ChatGPT makes things up", "What an AI agent actually is", "How your phone camera knows it's a face"];
 
 /** One sentence in, a reel folder out. Lands in the new reel's Script step when done. */
-const Composer = () => {
+const Composer = ({ examples }: { examples: boolean }) => {
   const [idea, setIdea] = useState("");
   const [freebie, setFreebie] = useState(true);
   const [job, setJob] = useState<Job | null>(null);
@@ -82,7 +83,7 @@ const Composer = () => {
     <form className="composer" onSubmit={(e) => { e.preventDefault(); if (!busy && idea.trim()) go(); }}>
       <textarea className="composer-in" rows={2} placeholder="What should this reel explain? One sentence." value={idea} disabled={busy}
         onChange={(e) => setIdea(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-      {!idea && !busy && (
+      {examples && !idea && !busy && (
         <div className="examples">{EXAMPLES.map((x) => <button type="button" key={x} onClick={() => setIdea(x)}>{x}</button>)}</div>
       )}
       <div className="composer-bar">

@@ -107,7 +107,7 @@ const main = async () => {
     if (!yes) {
       // Fall back to follow CTA. Earlier set-up lines may mention the freebie: review with `show`.
       s.cta = "follow";
-      Object.assign(s.scenes[s.scenes.length - 1], { narration: followCta(), headline: "Follow for more", highlight: "Follow" });
+      Object.assign(s.scenes[s.scenes.length - 1], { narration: followCta(s.space), headline: "Follow for more", highlight: "Follow" });
     }
     saveScript(dir, s);
     return show(dir, s);

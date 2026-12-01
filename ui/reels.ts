@@ -3,9 +3,10 @@ import { basename, join } from "node:path";
 import type { ScriptFile } from "../pipeline/1-script/save";
 import type { SceneTiming } from "../pipeline/3-audio/match";
 import { readJson, videoDirs } from "../pipeline/paths";
+import { DEFAULT_SPACE } from "../pipeline/settings";
 
 export type Status = "needs-voice" | "ready" | "rendered";
-export type ReelSummary = { id: string; title: string; keyword: string; createdAt: string; status: Status; flagged: number; cover: boolean };
+export type ReelSummary = { id: string; title: string; keyword: string; createdAt: string; status: Status; flagged: number; cover: boolean; space: string };
 export type ReelDetail = ReelSummary & {
   script: ScriptFile;
   scenes: SceneTiming[] | null; // match scores after audio
@@ -31,7 +32,7 @@ const summary = (dir: string): ReelSummary => {
   const scenesFile = join(dir, "audio", "scenes.json");
   const flagged = existsSync(scenesFile) ? readJson<SceneTiming[]>(scenesFile).filter((x) => x.flag).length : 0;
   const status: Status = existsSync(join(dir, "out", "reel.mp4")) ? "rendered" : existsSync(join(dir, "timeline.json")) ? "ready" : "needs-voice";
-  return { id: basename(dir), title: s.title, keyword: s.keyword, createdAt: s.createdAt, status, flagged, cover: existsSync(join(dir, "out", "cover.png")) };
+  return { id: basename(dir), title: s.title, keyword: s.keyword, createdAt: s.createdAt, status, flagged, cover: existsSync(join(dir, "out", "cover.png")), space: s.space ?? DEFAULT_SPACE.id };
 };
 
 export const listReels = () =>

@@ -1,5 +1,8 @@
 import type { HookFamily } from "../0-hooks/bank";
-import { loadSettings, type Settings } from "../settings";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { readJson, videoDirs } from "../paths";
+import { DEFAULT_SPACE, loadSettings, type Settings } from "../settings";
 
 // Stable system prompt (cacheable). Rules from docs/explaination.md Stage 0-2.
 export const system = (st: Settings) => `You write scripts for vertical explainer reels (35-50s) for ${st.creator}.
@@ -47,15 +50,36 @@ export const userPrompt = (idea: string, families: HookFamily[], forceFreebie?: 
     forceFreebie === false ? "\nDo not propose a freebie for this one." : "",
   ].join("\n");
 
+/** Earlier reels in this space, newest first, so the writer avoids repeats and keeps one voice. */
+const pastReels = (spaceId: string, max = 15) =>
+  videoDirs()
+    .filter((d) => existsSync(join(d, "script.json")))
+    .map((d) => readJson<{ title: string; createdAt: string; space?: string; hook: { text: string } }>(join(d, "script.json")))
+    .filter((s) => (s.space ?? DEFAULT_SPACE.id) === spaceId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, max);
+
+const context = (spaceId: string) => {
+  const past = pastReels(spaceId);
+  if (!past.length) return "";
+  return [
+    "",
+    "Earlier reels in this series (don't repeat their topic or reuse their hooks; keep the same tone):",
+    ...past.map((r) => `- "${r.title}" (hook: "${r.hook.text}")`),
+  ].join("\n");
+};
+
 /** Full brief for whoever writes the script (Claude Code, the desktop app, or you). */
-export const brief = (idea: string, families: HookFamily[], schema: unknown, noFreebie: boolean) =>
-  [
-    system(loadSettings()),
+export const brief = (idea: string, families: HookFamily[], schema: unknown, noFreebie: boolean, spaceId?: string) => {
+  const st = loadSettings(spaceId);
+  return [
+    system(st),
     "",
     "---",
     "",
-    userPrompt(idea, families, noFreebie ? false : undefined),
+    userPrompt(idea, families, noFreebie ? false : undefined) + context(st.space.id),
     "",
     "Return one JSON object matching this JSON Schema:",
     JSON.stringify(schema, null, 2),
   ].join("\n");
+};

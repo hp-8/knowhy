@@ -10,7 +10,7 @@ const STEPS = [
 ] as const;
 
 /** First-run setup and, later, Settings. Same four sections. */
-export const Setup = ({ onSaved }: { onSaved: () => void }) => {
+export const Setup = ({ onSaved, space }: { onSaved: () => void; space: string }) => {
   const [res, setRes] = useState<SettingsRes | null>(null);
   const [s, setS] = useState<Settings | null>(null);
   const [step, setStep] = useState(0);
@@ -41,7 +41,7 @@ export const Setup = ({ onSaved }: { onSaved: () => void }) => {
             <header className="pagehead">
               <div className="pagehead-l">
                 <h1 className="title">{firstRun ? "Set up your studio" : "Settings"}</h1>
-                <p className="lede">{firstRun ? "Four short steps. You can change any of this later." : "Change your channel, brand or script writer. New reels use these."}</p>
+                <p className="lede">{firstRun ? "Four short steps. You can change any of this later." : <>Channel, brand and voice apply to the <b>{space}</b> space. Tools and script writer apply everywhere.</>}</p>
               </div>
             </header>
             <div className="setup">

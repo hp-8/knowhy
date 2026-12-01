@@ -6,7 +6,7 @@ import { createServer as createVite } from "vite";
 import { followCta, saveScript } from "../pipeline/1-script/save";
 import { writeReel } from "../pipeline/1-script/write";
 import { basename } from "node:path";
-import { generateVoice, loadVoiceConfig } from "../pipeline/2-voice/run";
+import { generateVoice } from "../pipeline/2-voice/run";
 import { listProfiles } from "../pipeline/2-voice/voicebox";
 import { processAudio } from "../pipeline/3-audio/run";
 import { buildTimeline } from "../pipeline/4-timeline/build";
@@ -16,7 +16,7 @@ import type { ScriptFile } from "../pipeline/1-script/save";
 import { getJob, startJob } from "./jobs";
 import { listReels, reelDetail, reelDir, saveRecording } from "./reels";
 import { runChecks } from "../pipeline/setup/checks";
-import { DEFAULTS, hasSettings, loadSettings, saveSettings, type Settings } from "../pipeline/settings";
+import { createSpace, currentSpaceId, DEFAULTS, getSpace, hasSettings, loadSettings, loadSpaces, saveSettings, setCurrentSpace, updateSpace, type Settings, type Space } from "../pipeline/settings";
 
 const PORT = Number(process.env.PORT ?? 4321);
 const ENV = join(ROOT, ".env");
@@ -103,7 +103,7 @@ const api = async (req: IncomingMessage, res: ServerResponse) => {
         s.freebieStatus = yes ? "confirmed" : "declined";
         if (!yes) {
           s.cta = "follow";
-          Object.assign(s.scenes[s.scenes.length - 1], { narration: followCta(), headline: "Follow for more", highlight: "Follow" });
+          Object.assign(s.scenes[s.scenes.length - 1], { narration: followCta(s.space), headline: "Follow for more", highlight: "Follow" });
         }
         saveScript(dir, s);
         return send(res, 200, { ok: true });
@@ -134,15 +134,30 @@ const api = async (req: IncomingMessage, res: ServerResponse) => {
     case "POST /api/reels": {
       const { idea, noFreebie } = (await body(req)) as { idea?: string; noFreebie?: boolean };
       if (!idea || idea.trim().split(/\s+/).length < 3) return send(res, 400, { error: "Write a full sentence about what the reel should explain." });
-      return send(res, 202, startJob("new", "Writing the script", async () => basename(await writeReel(idea.trim(), !!noFreebie))));
+      return send(res, 202, startJob("new", "Writing the script", async () => basename(await writeReel(idea.trim(), !!noFreebie, console.log, currentSpaceId()))));
     }
     case "GET /api/reels":
-      return send(res, 200, listReels());
+      return send(res, 200, listReels().filter((r) => r.space === currentSpaceId()));
     case "GET /api/job":
       return send(res, 200, getJob());
+    case "GET /api/spaces":
+      return send(res, 200, loadSpaces());
+    case "POST /api/spaces": {
+      const b = (await body(req)) as Pick<Space, "name" | "niche" | "audience" | "followCta">;
+      if (!b.name?.trim() || !b.niche?.trim()) return send(res, 400, { error: "Give the space a name and say what its reels explain." });
+      return send(res, 200, createSpace({ name: b.name.trim(), niche: b.niche.trim(), audience: b.audience?.trim() ?? "", followCta: b.followCta?.trim() || "Follow for more." }));
+    }
+    case "PUT /api/spaces/current": {
+      setCurrentSpace(((await body(req)) as { id: string }).id);
+      return send(res, 200, { ok: true });
+    }
+    case "PUT /api/spaces/voice": {
+      updateSpace(currentSpaceId(), { voice: { ...getSpace().voice, ...((await body(req)) as Partial<Space["voice"]>) } });
+      return send(res, 200, getSpace().voice);
+    }
     case "GET /api/voices": {
       const voices = await listProfiles().then((p) => p.map((v) => v.name), () => null); // null: Voicebox not running
-      return send(res, 200, { voices, default: loadVoiceConfig() });
+      return send(res, 200, { voices, default: getSpace().voice });
     }
     case "GET /api/settings":
       return send(res, 200, { settings: loadSettings(), defaults: DEFAULTS, firstRun: !hasSettings(), hasApiKey: hasApiKey() });

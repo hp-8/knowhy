@@ -67,7 +67,7 @@ export const buildTimeline = (dir: string): Timeline => {
     `;${cuts.map((_, i) => `[a${i}]`).join("")}concat=n=${cuts.length}:v=0:a=1[out]`;
   ffmpeg(["-i", join(dir, "audio", "clean.wav"), "-filter_complex", filter, "-map", "[out]", join(dir, "audio", "narration.wav")]);
 
-  const timeline: Timeline = { fps, durationInFrames: from, audio: "audio/narration.wav", keyword: script.keyword, cta: script.cta, brand: loadSettings().brand, scenes };
+  const timeline: Timeline = { fps, durationInFrames: from, audio: "audio/narration.wav", keyword: script.keyword, cta: script.cta, brand: loadSettings(script.space).brand, scenes };
   writeFileSync(join(dir, "timeline.json"), JSON.stringify(timeline, null, 2) + "\n");
 
   console.log(`\nTimeline: ${scenes.length} scenes, ${(from / fps).toFixed(1)}s (${from} frames at ${fps} fps)`);

@@ -323,17 +323,20 @@ const useRecorder = () => {
 };
 
 const VoiceTab = ({ r, v, reload, jobs, next }: { r: ReelDetail; v: number; reload: () => void; jobs: Jobs; next: string }) => {
-  const [mode, setMode] = useState<"record" | "generate">(r.generatedVoice ? "generate" : "record");
+  // AI voice on (the space default): generate it. Off: record or upload your own.
+  const [ai, setAi] = useState<boolean | null>(null);
+  useEffect(() => { api.voices().then((d) => setAi(d.default.ai ?? true), () => setAi(true)); }, []);
+  const toggle = () => { const next = !ai; setAi(next); api.setVoice({ ai: next }); };
   return (
     <section className="card">
       <div className="card-top">
         <h2>Give it a voice</h2>
-        <div className="seg-ctl" role="tablist">
-          <button role="tab" aria-selected={mode === "record"} onClick={() => setMode("record")}>Record yourself</button>
-          <button role="tab" aria-selected={mode === "generate"} onClick={() => setMode("generate")}>Use a voice</button>
-        </div>
+        <button className={`switch${ai ? " on" : ""}`} role="switch" aria-checked={!!ai} onClick={toggle} disabled={ai === null || jobs.busy}>
+          <span className="switch-knob" />AI voice
+        </button>
       </div>
-      {mode === "record" ? <Record r={r} v={v} reload={reload} jobs={jobs} /> : <Generate r={r} jobs={jobs} />}
+      <p className="lede">{ai ? "Check the script first, then generate. Change any line on the Script step." : "Record yourself or upload a file. Turn on AI voice to generate one instead."}</p>
+      {ai === null ? null : ai ? <Generate r={r} jobs={jobs} /> : <Record r={r} v={v} reload={reload} jobs={jobs} />}
       <div className="foot">
         <span className="foot-note">{r.status === "needs-voice" ? "Preview opens once the voice is matched." : "Voice matched. You can still re-record any scene."}</span>
         <a className={`btn btn-ink${r.status === "needs-voice" ? " is-disabled" : ""}`} aria-disabled={r.status === "needs-voice"} href={r.status === "needs-voice" ? undefined : next}>Watch the preview<Arrow /></a>
@@ -423,13 +426,13 @@ const Generate = ({ r, jobs }: { r: ReelDetail; jobs: Jobs }) => {
   const go = async () => {
     setErr("");
     if (r.raw.length && !r.generatedVoice && !confirm("This replaces your own recording with the generated voice. Continue?")) return;
-    try { jobs.track(await api.generateVoice(r.id, voice, tempo)); } catch (e) { setErr((e as Error).message); }
+    try { jobs.track(await api.generateVoice(r.id, voice, tempo)); api.setVoice({ voice, tempo }); } catch (e) { setErr((e as Error).message); }
   };
   if (voices === undefined) return <p className="choice-d gen">Looking for Voicebox…</p>;
   if (voices === null)
     return (
       <div className="gen">
-        <p className="choice-d">Voicebox isn't running. Open the Voicebox app, then check again. Don't have it? Get it free from voicebox.sh. Recording yourself works without it.</p>
+        <p className="choice-d">Voicebox isn't running. Open the Voicebox app, then check again. Don't have it? Get it free from voicebox.sh, or turn off AI voice to record yourself.</p>
         <button className="btn btn-soft btn-sm" onClick={load}>Check again</button>
       </div>
     );

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { api, file, type ReelSummary } from "./api";
+import { api, file, type ReelSummary, type Space } from "./api";
 import { Home } from "./Home";
 import { Film, Gear } from "./icons";
 import { LiveCircuit } from "./LiveCircuit";
 import { ReelPage } from "./ReelPage";
 import { Setup } from "./Setup";
+import { NewSpace, SpaceRail } from "./Spaces";
 
 /** Hash routes: #/ (home), #/reel/<id>/<tab>, #/settings. */
 const useRoute = () => {
@@ -19,15 +20,20 @@ const useRoute = () => {
 
 export const App = () => {
   const [firstRun, setFirstRun] = useState<boolean | null>(null);
+  const [spaces, setSpaces] = useState<{ current: string; spaces: Space[] } | null>(null);
   const [path0, ...rest] = useRoute();
-  useEffect(() => { api.settings().then((r) => setFirstRun(r.firstRun)); }, []);
-  if (firstRun === null) return null;
+  const loadSpaces = () => api.spaces().then(setSpaces);
+  useEffect(() => { api.settings().then((r) => setFirstRun(r.firstRun)); loadSpaces(); }, []);
+  if (firstRun === null || !spaces) return null;
+  const switchTo = async (id: string) => { await api.setSpace(id); await loadSpaces(); location.hash = "#/"; };
+  const space = spaces.spaces.find((s) => s.id === spaces.current) ?? spaces.spaces[0];
 
   const page = firstRun ? "setup" : path0 || "home";
   return (
     <div className="shell">
       <aside className="rail">
         <a className="mark" href="#/" aria-label="Knowhy home"><span>K</span></a>
+        <SpaceRail spaces={spaces.spaces} current={spaces.current} locked={firstRun} onSwitch={switchTo} />
         {/* Always visible; during first-run setup they're dimmed until setup is saved. */}
         <nav className={`nav${firstRun ? " locked" : ""}`} aria-label="Main">
           <a href={firstRun ? undefined : "#/"} title={firstRun ? "Finish setup first" : undefined} aria-disabled={firstRun}
@@ -39,11 +45,13 @@ export const App = () => {
       </aside>
       <div className="content">
       {page === "setup" || page === "settings" ? (
-        <Setup key={page} onSaved={() => setFirstRun(false)} />
+        <Setup key={`${page}-${spaces.current}`} space={space.name} onSaved={() => { setFirstRun(false); loadSpaces(); }} />
+      ) : page === "spaces" && rest[0] === "new" ? (
+        <NewSpace onCreated={async () => { await loadSpaces(); location.hash = "#/"; }} />
       ) : page === "reel" && rest[0] ? (
         <ReelPage id={rest[0]} tab={rest[1]} />
       ) : (
-        <Home />
+        <Home key={spaces.current} space={space.name} />
       )}
       </div>
     </div>

@@ -40,3 +40,6 @@ public/current/
 
 # Your personal settings (brand, niche, CTA)
 settings.json
+
+# Your topic spaces (niche, brand, voice per space)
+spaces.json

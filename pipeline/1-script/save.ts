@@ -10,12 +10,14 @@ export type ScriptFile = ScriptOut & {
   createdAt: string;
   hook: ScriptOut["hooks"][number] & { pickedBy: "model" | "user" };
   freebieStatus: FreebieStatus;
+  space?: string; // topic space id; older reels without one belong to the first space
 };
 
-export const followCta = () => loadSettings().followCta;
+export const followCta = (space?: string) => loadSettings(space).followCta;
 
-export const toScriptFile = (idea: string, s: ScriptOut): ScriptFile => ({
+export const toScriptFile = (idea: string, s: ScriptOut, space?: string): ScriptFile => ({
   idea,
+  ...(space ? { space } : {}),
   createdAt: new Date().toISOString(),
   ...s,
   hook: { ...s.hooks[s.chosenHook], pickedBy: "model" },
