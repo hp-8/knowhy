@@ -8,13 +8,16 @@ const initials = (name: string) =>
 /** Rail column of space icons (Slack-style). The current one is lit; + adds a space. */
 export const SpaceRail = ({ spaces, current, locked, onSwitch }: { spaces: Space[]; current: string; locked: boolean; onSwitch: (id: string) => void }) => (
   <nav className="spaces" aria-label="Spaces">
+    <h2 className="rail-label">Spaces</h2>
     {spaces.map((s) => (
-      <button key={s.id} className="space" aria-current={s.id === current ? "true" : undefined} title={s.name} disabled={locked}
+      <button key={s.id} className="space" title={s.name} aria-current={s.id === current ? "true" : undefined} disabled={locked}
         onClick={() => s.id !== current && onSwitch(s.id)}>
-        {initials(s.name)}
+        <span className="chip">{initials(s.name)}</span><span className="name">{s.name}</span>
       </button>
     ))}
-    <a className="space add" href={locked ? undefined : "#/spaces/new"} title={locked ? "Finish setup first" : "New space"} aria-disabled={locked}><Plus /></a>
+    <a className="space add" href={locked ? undefined : "#/spaces/new"} title={locked ? "Finish setup first" : "New space"} aria-disabled={locked}>
+      <span className="chip"><Plus /></span><span className="name">New space</span>
+    </a>
   </nav>
 );
 

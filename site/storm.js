@@ -8,7 +8,7 @@ const split = (el) => {
   el.textContent = "";
   const chars = [];
   text.split(" ").forEach((word, wi) => {
-    if (wi) { const sp = document.createElement("span"); sp.className = "sp"; el.append(sp); }
+    if (wi) { const sp = document.createElement("span"); sp.className = "gap"; el.append(sp); }
     const w = document.createElement("span");
     w.style.whiteSpace = "nowrap";
     for (const c of word) {
@@ -28,7 +28,10 @@ const loose = storm.querySelector(".loose");
 const reel = document.querySelector(".reel");
 const video = reel.querySelector("video");
 const falling = split(loose);
-document.querySelectorAll(".word").forEach(split);
+
+// Playhead follows the reel, like the studio timeline.
+const head = document.querySelector(".playhead");
+if (head) video.addEventListener("timeupdate", () => { if (video.duration) head.style.left = `${(video.currentTime / video.duration) * 100}%`; });
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -44,9 +47,9 @@ const pour = () => {
       const spin = rand(-260, 260);
       return ch.animate(
         [
-          { transform: "translate(0,0) rotate(0)", opacity: 1, color: "#a3a3ad" },
-          { transform: `translate(${dx * 0.35}px, ${dy * 0.15 - 30}px) rotate(${spin * 0.3}deg)`, opacity: 1, color: "#9fb2ff", offset: 0.35 },
-          { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg) scale(0.35)`, opacity: 0, color: "#22c3ff" },
+          { transform: "translate(0,0) rotate(0)", opacity: 1, color: "#111111" },
+          { transform: `translate(${dx * 0.35}px, ${dy * 0.15 - 30}px) rotate(${spin * 0.3}deg)`, opacity: 1, color: "#8a8a90", offset: 0.35 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg) scale(0.35)`, opacity: 0, color: "#ffd23f" },
         ],
         { duration: rand(950, 1350), delay: i * 55, easing: "cubic-bezier(.45,0,.75,.6)", fill: "forwards" },
       ).finished;
@@ -88,13 +91,6 @@ const loop = async () => {
 
 if (reduce) { reel.classList.add("on"); video.loop = true; video.play().catch(() => {}); }
 else loop();
-
-// "How" words: on hover, letters scatter slightly, like the storm passing through.
-document.querySelectorAll(".how li").forEach((li) => {
-  const chs = li.querySelectorAll(".word .ch");
-  li.addEventListener("mouseenter", () => chs.forEach((c) => (c.style.transform = `translate(${rand(-6, 6)}px, ${rand(-10, 10)}px) rotate(${rand(-12, 12)}deg)`)));
-  li.addEventListener("mouseleave", () => chs.forEach((c) => (c.style.transform = "")));
-});
 
 document.querySelector(".copy").addEventListener("click", (e) => {
   navigator.clipboard.writeText(document.querySelector(".term code").textContent);

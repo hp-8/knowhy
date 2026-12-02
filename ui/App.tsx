@@ -22,6 +22,14 @@ export const App = () => {
   const [firstRun, setFirstRun] = useState<boolean | null>(null);
   const [spaces, setSpaces] = useState<{ current: string; spaces: Space[] } | null>(null);
   const [path0, ...rest] = useRoute();
+  // Sidebar can collapse to icons; remembered across visits. Ctrl/Cmd+B toggles it too.
+  const [slim, setSlim] = useState(() => localStorage.getItem("rail") === "slim");
+  const toggle = () => setSlim((v) => { localStorage.setItem("rail", v ? "full" : "slim"); return !v; });
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); toggle(); } };
+    addEventListener("keydown", on);
+    return () => removeEventListener("keydown", on);
+  }, []);
   const loadSpaces = () => api.spaces().then(setSpaces);
   useEffect(() => { api.settings().then((r) => setFirstRun(r.firstRun)); loadSpaces(); }, []);
   if (firstRun === null || !spaces) return null;
@@ -30,10 +38,14 @@ export const App = () => {
 
   const page = firstRun ? "setup" : path0 || "home";
   return (
-    <div className="shell">
+    <div className={slim ? "shell slim" : "shell"}>
       <aside className="rail">
-        <a className="mark" href="#/" aria-label="Knowhy home"><span>K</span></a>
-        <SpaceRail spaces={spaces.spaces} current={spaces.current} locked={firstRun} onSwitch={switchTo} />
+        <div className="rail-top">
+          <a className="mark" href="#/" aria-label="Knowhy home"><span>K</span><b>Knowhy</b></a>
+          <button className="rail-toggle" onClick={toggle} title={`${slim ? "Expand" : "Collapse"} sidebar (Ctrl+B)`} aria-label={slim ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!slim}>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" /><path d="M7.5 3.5v13" /></svg>
+          </button>
+        </div>
         {/* Always visible; during first-run setup they're dimmed until setup is saved. */}
         <nav className={`nav${firstRun ? " locked" : ""}`} aria-label="Main">
           <a href={firstRun ? undefined : "#/"} title={firstRun ? "Finish setup first" : undefined} aria-disabled={firstRun}
@@ -41,7 +53,8 @@ export const App = () => {
           <a href={firstRun ? undefined : "#/settings"} title={firstRun ? "Finish setup first" : undefined} aria-disabled={firstRun}
             aria-current={!firstRun && page === "settings" ? "page" : undefined}><Gear /><span>Settings</span></a>
         </nav>
-        <LiveCircuit />
+        <SpaceRail spaces={spaces.spaces} current={spaces.current} locked={firstRun} onSwitch={switchTo} />
+        <div className="rail-foot"><LiveCircuit /></div>
       </aside>
       <div className="content">
       {page === "setup" || page === "settings" ? (

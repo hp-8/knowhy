@@ -98,7 +98,7 @@ export const ReelPage = ({ id, tab }: { id: string; tab?: string }) => {
   );
 };
 
-const TYPE_HUE: Record<string, string> = { Hook: "#ff5c8a", Stat: "#ffb547", Flow: "#4ea8ff", List: "#7c6cff", CTA: "#2fd4a7" };
+const TYPE_HUE: Record<string, string> = { Hook: "#ff5c8a", Stat: "#ffb547", Flow: "#4ea8ff", List: "#a78bfa", CTA: "#2fd4a7" };
 
 /** CapCut-style strip: one block per scene, width = its length, with a moving playhead. Click to jump. */
 const SceneTimeline = ({ r, tl, player }: { r: ReelDetail; tl: Timeline | null; player: React.RefObject<PlayerRef | null> }) => {

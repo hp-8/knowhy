@@ -8,7 +8,7 @@
   <meta property="og:title" content="Knowhy · One sentence in. An explainer reel out." />
   <meta property="og:description" content="Script, voice, scenes, captions and render for short explainer reels. Free, open source, runs on your computer." />
   <meta property="og:image" content="/assets/demo-poster.jpg" />
-  <meta name="theme-color" content="#0c0c0e" />
+  <meta name="theme-color" content="#f7f7f5" />
   <link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -16,64 +16,133 @@
   <header class="nav">
     <a class="brand" href="/"><i>K</i>Knowhy</a>
     <nav>
+      <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#install">Install</a>
-      <a href="https://github.com/hp-8/knowhy">GitHub</a>
     </nav>
+    <div class="nav-r">
+      <a class="btn ghost sm" href="https://github.com/hp-8/knowhy">GitHub</a>
+      <a class="btn ink sm" href="#install">Get Knowhy</a>
+    </div>
   </header>
 
   <main>
-    <!-- The storm: the question comes apart and pours into the reel. -->
+    <!-- Hero: centred promise, the composer, and a row of real reel layouts -->
     <section class="hero">
-      <div class="lead-in">
-        <h1>One sentence in.<br />An explainer reel out.</h1>
+      <h1>One sentence in.<br />An explainer reel out.</h1>
+      <p class="sub">Knowhy writes the script, voices it, animates every scene to the spoken word and renders a vertical reel. On your own computer, with your own Claude.</p>
+      <div class="cta">
+        <a class="btn ink" href="#install">Get Knowhy, free</a>
+        <a class="btn ghost" href="https://github.com/hp-8/knowhy">View on GitHub</a>
       </div>
-      <div class="stage">
+
+      <div class="composer">
+        <span class="note">type anything you'd explain ↓</span>
         <p class="storm" aria-label="For example: why does ChatGPT sometimes make things up?"><span class="loose">why does chatgpt sometimes make things up?</span><span class="caret" aria-hidden="true"></span></p>
-        <div class="reel" aria-hidden="true">
-          <video src="/assets/demo.mp4" poster="/assets/demo-poster.jpg" muted playsinline preload="auto"></video>
-        </div>
+        <span class="make">Make script</span>
       </div>
-      <div class="pitch">
-        <p>Type one sentence. <b>Knowhy</b> turns it into a narrated, animated explainer reel: script, voice, scenes, captions, render. On your own computer.</p>
-        <div class="cta">
-          <a class="btn ink" href="#install">Get Knowhy, free</a>
-          <a class="btn line" href="https://github.com/hp-8/knowhy">View the code</a>
-        </div>
+
+      <div class="row" aria-label="Reels made with Knowhy">
+        <figure class="card"><img src="/assets/layouts/chat.jpg" alt="Chat scene: a question and the AI's reply" /><figcaption>Chat</figcaption></figure>
+        <figure class="card"><img src="/assets/layouts/myth.jpg" alt="Myth vs fact scene" /><figcaption>Myth vs fact</figcaption></figure>
+        <figure class="card"><img src="/assets/layouts/hook.jpg" alt="Poster hook scene" /><figcaption>Hook</figcaption></figure>
+        <figure class="card main reel"><video src="/assets/demo.mp4" poster="/assets/demo-poster.jpg" muted playsinline preload="auto"></video><figcaption>Full reel · 37s</figcaption></figure>
+        <figure class="card"><img src="/assets/layouts/stat.jpg" alt="Counter scene with a filling bar" /><figcaption>Counter</figcaption></figure>
+        <figure class="card"><img src="/assets/layouts/term.jpg" alt="Term card scene" /><figcaption>Term card</figcaption></figure>
+        <figure class="card"><img src="/assets/layouts/checklist.jpg" alt="Checklist scene" /><figcaption>Checklist</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="trust">
+      <span><b>Free</b> and open source</span>
+      <span><b>Runs locally</b> · no uploads</span>
+      <span><b>Your own Claude</b> login or API key</span>
+      <span><b>9</b> scene types, <b>16</b> layouts</span>
+    </section>
+
+    <!-- Features: pale yellow panel with big + small cards, HeyGen-style -->
+    <section id="features" class="features">
+      <h2>Everything between the idea and the post.</h2>
+      <div class="grid">
+        <article class="feat big">
+          <div class="art pink">
+            <div class="hooks">
+              <div class="hk on">Why does ChatGPT sometimes make things up?</div>
+              <div class="hk">ChatGPT is autocomplete with too much confidence.</div>
+              <div class="hk">ChatGPT's wrong answers aren't lies.</div>
+            </div>
+          </div>
+          <h3>Hooks that stop the scroll</h3>
+          <p>Three opening lines from different hook styles. The strongest is picked for you, and you can swap it in one click.</p>
+        </article>
+        <article class="feat big">
+          <div class="art blue">
+            <div class="match">
+              <div class="sw"><span class="tog"><i></i></span>AI voice <em>1.1×</em></div>
+              <div class="mr"><span>Hook</span><b class="g">86% match</b></div>
+              <div class="mr"><span>Flow</span><b class="g">100% match</b></div>
+              <div class="mr hot"><span>Stat</span><b class="o">62% · re-record</b></div>
+            </div>
+          </div>
+          <h3>A voice that matches the script</h3>
+          <p>An AI voice, your cloned voice or your own recording. Every scene is checked word by word, and weak ones are flagged to redo.</p>
+        </article>
+        <article class="feat">
+          <div class="art purple mini">
+            <img src="/assets/layouts/compare.jpg" alt="" /><img src="/assets/layouts/pipeline.jpg" alt="" /><img src="/assets/layouts/chat.jpg" alt="" />
+          </div>
+          <h3>16 layouts that land on the word</h3>
+          <p>Chats, myths, counters, checklists. Each scene animates exactly when it's spoken.</p>
+        </article>
+        <article class="feat">
+          <div class="art green">
+            <div class="spaces"><span class="mk">K</span><span class="s on">AE</span><span class="s">JG</span><span class="s">CF</span><span class="s add">+</span></div>
+          </div>
+          <h3>A space per topic</h3>
+          <p>AI explainers, gemstones, coffee. Each space keeps its own niche, look and voice.</p>
+        </article>
+        <article class="feat">
+          <div class="art yellow">
+            <div class="caps">
+              <div class="bar"><span></span></div>
+              <div class="cap"><b>Instagram</b><i>Copy</i></div>
+              <div class="cap"><b>YouTube Shorts</b><i>Copy</i></div>
+            </div>
+          </div>
+          <h3>Ready to post</h3>
+          <p>One render gives you the mp4, a cover, and a caption for every app.</p>
+        </article>
       </div>
     </section>
 
     <section id="how" class="how">
-      <h2>Every sentence goes through four hands.</h2>
+      <h2>How it works</h2>
       <ol>
-        <li><span class="word">script</span><p>Claude writes three opening hooks, keeps the strongest and builds five to seven scenes. You can change any line before it goes further.</p></li>
-        <li><span class="word">voice</span><p>An AI voice, a clone of yours, or your own recording. Every word is timed and each scene is checked against the script.</p></li>
-        <li><span class="word">scenes</span><p>Sixteen layouts across nine scene types: chats, myths, counters, checklists. Each one lands on the exact word it belongs to.</p></li>
-        <li><span class="word">render</span><p>One button. An mp4, a cover, and a caption for Instagram, Shorts and X, ready to copy.</p></li>
+        <li><span>1</span><b>Write one sentence</b><p>Say what the reel should explain.</p></li>
+        <li><span>2</span><b>Check the script</b><p>Pick a hook, change any line.</p></li>
+        <li><span>3</span><b>Add the voice</b><p>Generate it, or record yourself.</p></li>
+        <li><span>4</span><b>Render and post</b><p>mp4, cover and captions.</p></li>
       </ol>
     </section>
 
-    <section class="yours">
-      <h2>Nothing leaves your machine.</h2>
-      <dl>
-        <div><dt>It runs locally</dt><dd>Writing, voices, transcription and rendering all happen on your computer. No uploads, no queue, no account.</dd></div>
-        <div><dt>It uses your Claude</dt><dd>Scripts come from the Claude Code you're already signed in to, or your own Anthropic API key.</dd></div>
-        <div><dt>It keeps plain files</dt><dd>Every reel is a folder of JSON and audio. Open it, edit it, back it up.</dd></div>
-        <div><dt>It keeps topics apart</dt><dd>Spaces hold AI explainers, gemstones or anything else, each with its own niche, look and voice.</dd></div>
-      </dl>
+    <section id="install" class="install">
+      <div>
+        <h2>Running in four lines.</h2>
+        <p>Then open <b>localhost:4321</b> and setup walks you through the rest. Needs Node.js 20+ and FFmpeg; Claude Code and <a href="https://voicebox.sh">Voicebox</a> are optional. Tested on Windows so far.</p>
+        <p class="small">Rendering uses <a href="https://remotion.dev">Remotion</a>, free for individuals and small companies; larger companies need a Remotion company license.</p>
+      </div>
+      <div class="term">
+        <button class="copy" type="button">Copy</button>
+        <pre><code><span class="pr">$</span> git clone https://github.com/hp-8/knowhy
+<span class="pr">$</span> cd knowhy
+<span class="pr">$</span> npm install
+<span class="pr">$</span> npm run ui</code></pre>
+      </div>
     </section>
 
-    <section id="install" class="install">
-      <h2>Four lines. Then one sentence.</h2>
-      <div class="term">
-        <pre><code>git clone https://github.com/hp-8/knowhy
-cd knowhy
-npm install
-npm run ui</code></pre>
-        <button class="copy" type="button">Copy</button>
-      </div>
-      <p>Then open <b>localhost:4321</b> and the first run walks you through setup. Needs Node.js 20+ and FFmpeg; Claude Code and <a href="https://voicebox.sh">Voicebox</a> are optional. Tested on Windows so far.</p>
-      <p class="small">Rendering uses <a href="https://remotion.dev">Remotion</a>, free for individuals and small companies; larger companies need a Remotion company license.</p>
+    <section class="closer">
+      <h2>Your next reel is one sentence away.</h2>
+      <a class="btn yellow" href="#install">Get Knowhy, free</a>
     </section>
   </main>
 
