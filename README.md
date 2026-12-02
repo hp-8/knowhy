@@ -134,6 +134,28 @@ npm run reel -- voice-add <name> --clone sample.wav [--engine chatterbox_turbo]
 
 ---
 
+## Cost per second of video
+
+Every reel logs its own time and tokens to `videos/<dir>/metrics.json`; `npm run reel -- cost` averages them. Tokens are read from the Claude Code session log, not estimated.
+
+Measured on a Windows laptop, CPU only (no GPU), bespoke film mode, fast Kokoro voice, Dec 2026:
+
+| Step | Time per 1 s of video | Notes |
+|---|---|---|
+| Voice (Kokoro, fast) | ~1.3 s | first run includes loading the model; studio voices take ~15 s |
+| Word timing (whisper `small.en`) | ~1.3 s | |
+| Film writing (Claude, `/film`) | ~1.8–3.5 s | low end: one pass; high end: with one fix round |
+| Render (1080×1920, 30 fps) | ~1.9 s | |
+| **Total** | **~6–8 s** | a 40 s reel ≈ 4–5 minutes, idea to mp4 |
+
+| Tokens (film step) | Per 1 s of video |
+|---|---|
+| Output | ~200 |
+| Fresh input | ~300 |
+| Cached input | depends on session length; ~5–8k in a fresh session |
+
+So a 40 s reel costs roughly 8k output + 12k input + 200–300k cache-read tokens. Multiply by your model's prices (cache reads are billed at a fraction of input). Run `/film` in a fresh Claude Code session: a long session re-reads its whole history every call, which inflated our own cache numbers about 4x. Preview in the browser (`npm run ui`) is instant and skips the render step until you export.
+
 ## Status
 
 | Stage | |

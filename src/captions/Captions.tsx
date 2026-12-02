@@ -33,7 +33,7 @@ export const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
               fontSize: 64,
               letterSpacing: "-0.02em",
               color: active ? colors.accent : colors.text,
-              WebkitTextStroke: "10px rgba(0,0,0,0.85)",
+              WebkitTextStroke: `10px ${colors.bg}`, // halo in the pack background: readable on light and dark packs
               paintOrder: "stroke fill",
               scale: active ? interpolate(on, [0, 1], [1, 1.12]) : 1,
               translate: `0 ${interpolate(enter, [0, 1], [24, 0])}px`,
