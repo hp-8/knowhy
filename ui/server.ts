@@ -1,4 +1,5 @@
 import { getAvailableFonts } from "@remotion/google-fonts";
+import { ensureFilm } from "../pipeline/film/film";
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
@@ -199,3 +200,5 @@ void createVite({
     vite.middlewares(req, res);
   }).listen(PORT, "127.0.0.1", () => console.log(`\n  Knowhy is running. Open http://localhost:${PORT}\n`)),
 );
+
+ensureFilm();

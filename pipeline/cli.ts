@@ -14,6 +14,7 @@ import { ScriptOut } from "./1-script/schema";
 import { join } from "node:path";
 import { readJson, ROOT, videoDirs, VIDEOS } from "./paths";
 import { ffmpeg } from "./3-audio/ffmpeg";
+import { beats, costReport, finishFilm, recordStep } from "./film/film";
 import { followCta, saveScript, toScriptFile, type ScriptFile } from "./1-script/save";
 
 const USAGE = `Usage:
@@ -138,6 +139,13 @@ const main = async () => {
   }
 
   if (cmd === "stills") return reviewStills(resolve(args[0] ?? ""));
+  if (cmd === "beats") return beats(resolve(args[0] ?? ""));
+  if (cmd === "film") {
+    const dir = resolve(args[0] ?? "");
+    finishFilm(dir);
+    return reviewStills(dir);
+  }
+  if (cmd === "cost") return costReport();
 
   if (cmd === "timeline") {
     const p = args.indexOf("--pack");
@@ -156,15 +164,15 @@ const main = async () => {
       console.log("Saved as your default voice.");
     }
     let t = Date.now();
-    const step = (name: string) => { console.log(`${name}: ${((Date.now() - t) / 1000).toFixed(1)}s`); t = Date.now(); };
+    const step = (name: string) => { const s = (Date.now() - t) / 1000; console.log(`${name} step: ${s.toFixed(1)}s`); recordStep(dir, name, s); t = Date.now(); };
     // --slow, or naming a --voice, skips the fast default for this run.
     const slow = args.includes("--slow") || (!!opts.voice && !fast);
     await generateVoice(dir, { ...opts, fast, slow }, args.includes("--force"));
-    step("Voice step");
+    step("voice");
     await processAudio(dir);
-    step("Audio step");
+    step("audio");
     buildTimeline(dir);
-    step("Timeline step");
+    step("timeline");
     return;
   }
 

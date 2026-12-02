@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { continueRender, delayRender } from "remotion";
 import { applyBrand, applyPack, colors, safe, type } from "./theme/tokens";
 import { itemFrames } from "./motion/presets";
+import { Film } from "./film/Film";
 
 export type ReelProps = { timeline: Timeline | null };
 
@@ -126,6 +127,21 @@ export const Reel: React.FC<ReelProps> = ({ timeline }) => {
     return (
       <AbsoluteFill style={{ background: colors.bg, color: colors.text, fontSize: 48, padding: 120, justifyContent: "center", fontFamily: "sans-serif" }}>
         No timeline loaded. Run: npm run reel -- preview &lt;video&gt;
+      </AbsoluteFill>
+    );
+  if (timeline.film)
+    return (
+      <AbsoluteFill>
+        <Film reel={timeline} />
+        {timeline.scenes.map((s, i) =>
+          s.type !== "Hook" && s.type !== "Chat" ? (
+            <Sequence key={i} name={`${i + 1}. ${s.type}`} from={s.from} durationInFrames={s.durationInFrames}>
+              <Captions words={s.words} />
+            </Sequence>
+          ) : null,
+        )}
+        {timeline.sfx !== false && <Sfx reel={timeline} />}
+        <Audio src={staticFile(`current/${timeline.audio.split("/").pop()}`)} />
       </AbsoluteFill>
     );
   return (

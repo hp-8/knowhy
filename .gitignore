@@ -43,3 +43,6 @@ settings.json
 
 # Your topic spaces (niche, brand, voice per space)
 spaces.json
+
+# Staged bespoke film of the current reel (copied from videos/<dir>/Film.tsx)
+src/film/Film.tsx

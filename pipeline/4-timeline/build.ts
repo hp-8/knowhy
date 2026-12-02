@@ -30,7 +30,8 @@ export type Timeline = {
   cta: ScriptFile["cta"];
   pack?: PackId; // style pack (src/theme/packs.ts); older timelines use default
   brand?: Brand; // snapshot of settings at build time; older timelines use the defaults
-  sfx?: boolean; // sound effects on unless settings.json has "sfx": false
+  sfx?: boolean;
+  film?: boolean; // bespoke Film.tsx drives the picture (pipeline/film) // sound effects on unless settings.json has "sfx": false
   scenes: TimelineScene[];
 };
 
@@ -93,7 +94,7 @@ export const buildTimeline = (dir: string, packOverride?: string): Timeline => {
   ffmpeg(["-i", join(dir, "audio", "clean.wav"), "-filter_complex", filter, "-map", "[out]", join(dir, "audio", "narration.wav")]);
 
   const settings = loadSettings(script.space);
-  const timeline: Timeline = { fps, durationInFrames: from, audio: "audio/narration.wav", keyword: script.keyword, cta: script.cta, pack, brand: settings.brand, sfx: settings.sfx !== false, scenes };
+  const timeline: Timeline = { fps, durationInFrames: from, audio: "audio/narration.wav", keyword: script.keyword, cta: script.cta, pack, brand: settings.brand, sfx: settings.sfx !== false, film: existsSync(join(dir, "Film.tsx")), scenes };
   writeFileSync(join(dir, "timeline.json"), JSON.stringify(timeline, null, 2) + "\n");
 
   console.log(`\nTimeline: ${scenes.length} scenes, pack ${pack}, ${(from / fps).toFixed(1)}s (${from} frames at ${fps} fps)`);

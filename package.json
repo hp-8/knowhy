@@ -37,9 +37,11 @@
     "vite": "^8.4.0"
   },
   "scripts": {
+    "predev": "node --import tsx -e \"import('./pipeline/film/film.ts').then(m => m.ensureFilm())\"",
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
+    "prelint": "node --import tsx -e \"import('./pipeline/film/film.ts').then(m => m.ensureFilm())\"",
     "lint": "eslint src pipeline && tsc",
     "reel": "node --import tsx pipeline/cli.ts",
     "ui": "node --import tsx ui/server.ts"

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { ScriptFile } from "../1-script/save";
 import type { Timeline } from "../4-timeline/build";
 import { readJson, ROOT } from "../paths";
+import { recordStep, stageFilm } from "../film/film";
 
 const COVER_FRAME = 15; // hook text settled, underline drawn
 
@@ -15,6 +16,7 @@ export const stage = (dir: string) => {
   mkdirSync(cur, { recursive: true });
   copyFileSync(join(dir, "timeline.json"), join(cur, "timeline.json"));
   copyFileSync(join(dir, "audio", "narration.wav"), join(cur, "narration.wav"));
+  stageFilm(dir);
 };
 
 const postCaptions = (s: ScriptFile) => {
@@ -81,6 +83,7 @@ export const render = async (dir: string, previewOnly: boolean) => {
   if (previewOnly) return;
 
   mkdirSync(out, { recursive: true });
+  const t0 = Date.now();
   let last = -1;
   await renderMedia({
     serveUrl, composition, inputProps, codec: "h264", outputLocation: join(out, "reel.mp4"),
@@ -89,6 +92,7 @@ export const render = async (dir: string, previewOnly: boolean) => {
       if (pct !== last) console.log(`Rendering ${(last = pct)}%`);
     },
   });
+  recordStep(dir, "render", (Date.now() - t0) / 1000);
   await renderStill({ serveUrl, composition, inputProps, frame: COVER_FRAME, output: join(out, "cover.png") });
   for (const [name, text] of Object.entries(postCaptions(script))) writeFileSync(join(out, name), text);
   // Hook record: Stage 0 matches this to post performance later.
